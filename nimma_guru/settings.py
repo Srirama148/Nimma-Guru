@@ -7,9 +7,10 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("SECRET_KEY", "")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
 if not SECRET_KEY:
-    raise ValueError("Set SECRET_KEY in the project .env file.")
+    raise ValueError("SECRET_KEY is missing from environment variables")
 
 DEBUG = os.getenv("DEBUG", "False").lower() in {"true", "1", "yes"}
 AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").strip().lower()

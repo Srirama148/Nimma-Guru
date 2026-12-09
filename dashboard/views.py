@@ -35,13 +35,13 @@ PLATFORM_FEATURES = [
 	{"icon": "bi-graph-up-arrow", "title": "Performance Tracking", "description": "See your learning progress and identify what to focus on next."},
 ]
 
+
 def home(request):
-	return render(request, "home.html", {
-		"features": PLATFORM_FEATURES,
-		"courses": Course.objects.filter(
-			status=Course.Status.PUBLISHED,
-		).select_related("category", "subject", "teacher").order_by("-created_at", "-pk")[:3],
-	})
+    return render(request, "home.html", {
+        "features": PLATFORM_FEATURES,
+        "courses": [],
+    })
+
 
 
 def _render_page(request, template_name, page_title):
