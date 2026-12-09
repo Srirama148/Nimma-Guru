@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Nimma Guru | Learn Smarter, Achieve Greater{% endblock %}
+{% block meta_description %}Explore Nimma Guru, a student-first learning platform for courses, study resources and AI-powered academic support.{% endblock %}
+{% block extra_head %}<link href="{% static 'css/courses.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<main>
+    <section class="home-hero">
+        <div class="container hero-layout">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot"></span> A brighter way to study</p>
+                <h1>Welcome to<br><span>NIMMA GURU</span></h1>
+                <h2>Learn Smarter with<br>AI-Powered Education.</h2>
+                <p class="hero-description">An intelligent educational learning platform providing study materials, online courses, AI-powered academic assistance, quizzes and personalized learning experiences.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary-action" href="{% url 'courses' %}">Explore Courses <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                    <a class="btn btn-outline-action" href="{% url 'register_ui' %}">Get Started</a>
+                </div>
+                <p class="phase-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Learning features are being introduced in stages.</p>
+            </div>
+            <div class="hero-art" role="img" aria-label="Students learning together with course and study tools">
+                <div class="art-grid" aria-hidden="true"></div>
+                <img class="hero-photo" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="" fetchpriority="high">
+                <div class="art-label art-label-top"><span class="art-icon"><i class="bi bi-journal-check"></i></span><span>Study with a plan<small>One step at a time</small></span></div>
+                <div class="art-label art-label-bottom"><span class="art-icon art-icon-green"><i class="bi bi-lightbulb"></i></span><span>Keep your curiosity<small>Always switched on</small></span></div>
+                <span class="art-stamp" aria-hidden="true">NG<br><small>LEARN<br>FORWARD</small></span>
+            </div>
+        </div>
+        <div class="hero-ribbon"><div class="container"><span>LEARN WITH PURPOSE</span><i class="bi bi-circle-fill"></i><span>GROW WITH CONFIDENCE</span><i class="bi bi-circle-fill"></i><span>MAKE YOUR NEXT MOVE</span></div></div>
+    </section>
+
+    <section class="section-space feature-section" id="features">
+        <div class="container">
+            <div class="section-heading"><div><p class="section-kicker">A toolkit for your next step</p><h2>Everything you need<br>to keep <em>moving forward.</em></h2></div><p>From first concepts to exam practice, Nimma Guru brings useful learning tools into one student-friendly space.</p></div>
+            <div class="feature-grid">
+                {% for feature in features %}
+                <article class="feature-card"><span class="feature-icon"><i class="bi {{ feature.icon }}" aria-hidden="true"></i></span><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="steps-section section-space">
+        <div class="container">
+            <div class="section-heading section-heading-centered"><div><p class="section-kicker">Simple by design</p><h2>How Nimma Guru <em>works</em></h2></div><p>A clear path from choosing a subject to putting what you learn into practice.</p></div>
+            <div class="steps-grid">
+                <article class="step-item"><span class="step-number">01</span><span class="step-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span><h3>Create an Account</h3><p>Set up your student profile when registration opens.</p></article>
+                <article class="step-item"><span class="step-number">02</span><span class="step-icon"><i class="bi bi-compass" aria-hidden="true"></i></span><h3>Explore Subjects and Courses</h3><p>Find topics and learning paths that match your goals.</p></article>
+                <article class="step-item"><span class="step-number">03</span><span class="step-icon"><i class="bi bi-collection" aria-hidden="true"></i></span><h3>Access Study Materials</h3><p>Keep useful notes and resources close to your coursework.</p></article>
+                <article class="step-item"><span class="step-number">04</span><span class="step-icon"><i class="bi bi-stars" aria-hidden="true"></i></span><h3>Learn and Practice with AI</h3><p>Build understanding with guided practice and AI tools.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-space course-section" id="featured-courses">
+        <div class="container">
+            <div class="section-heading"><div><p class="section-kicker">Explore what you could learn</p><h2>Featured <em>courses</em></h2></div><div class="heading-action"><a class="text-link" href="{% url 'courses' %}">View all courses <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></div>
+            {% if courses %}<div class="course-grid-live">{% for course in courses %}{% include "courses/components/course_card.html" with course=course %}{% endfor %}</div>{% else %}<div class="course-empty"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><p>No courses are available yet. Please check back soon.</p></div>{% endif %}
+        </div>
+    </section>
+
+    <section class="ai-section section-space">
+        <div class="container ai-layout"><div class="ai-copy"><p class="section-kicker">A thoughtful study companion</p><h2>Meet your AI<br><em>learning assistant.</em></h2><p>Get a new way to approach challenging topics with tools planned for questions, notes, quizzes and past papers. Each feature will be introduced in a future phase.</p><a class="btn btn-light-action" href="{% url 'ai_assistant' %}">Explore AI Assistant <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+            <div class="ai-tool-grid"><article><span><i class="bi bi-chat-dots" aria-hidden="true"></i></span><h3>AI Chat</h3><p>Explore explanations for your questions.</p></article><article><span><i class="bi bi-journal-richtext" aria-hidden="true"></i></span><h3>Notes Generation</h3><p>Review topics with clear summaries.</p></article><article><span><i class="bi bi-patch-question" aria-hidden="true"></i></span><h3>Quiz Generation</h3><p>Practice with topic-focused questions.</p></article><article><span><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span><h3>Question Papers</h3><p>Work through questions step by step.</p></article></div>
+        </div>
+    </section>
+
+    <section class="section-space benefits-section"><div class="container benefits-layout"><div class="benefits-heading"><p class="section-kicker">Designed around students</p><h2>A learning space<br>that works <em>for you.</em></h2><p>Useful tools, thoughtful organization and a friendly experience, together in one place.</p><a class="text-link" href="{% url 'about' %}">More about Nimma Guru <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+        <div class="benefit-grid"><article><i class="bi bi-hand-index-thumb" aria-hidden="true"></i><h3>Easy Access to Learning</h3></article><article><i class="bi bi-stars" aria-hidden="true"></i><h3>AI-Powered Assistance</h3></article><article><i class="bi bi-book-half" aria-hidden="true"></i><h3>Subject-Wise Study Materials</h3></article><article><i class="bi bi-person-check" aria-hidden="true"></i><h3>Personalized Learning</h3></article><article><i class="bi bi-graph-up" aria-hidden="true"></i><h3>Performance Tracking</h3></article><article><i class="bi bi-phone" aria-hidden="true"></i><h3>Student-Friendly Interface</h3></article></div>
+    </div></section>
+
+    <section class="closing-cta"><div class="container closing-cta-inner"><div><p class="section-kicker">Your learning journey starts here</p><h2>Make room for your next big idea.</h2></div><a class="btn btn-light-action" href="{% url 'courses' %}">Explore the platform <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div></section>
+</main>
+{% endblock %}

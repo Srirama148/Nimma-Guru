@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview | Nimma Guru{% endblock %}
+{% block content %}
+<main class="dashboard-page section-space"><div class="container"><p class="section-kicker">Administrator space</p><h1>Platform overview</h1><p class="dashboard-intro">Phase 3 administrator entry point. Use Django Admin to manage users and review teacher applications.</p><div class="dashboard-placeholder"><i class="bi bi-shield-lock"></i><h2>Account administration</h2><p>Teacher approvals and user records are managed with Django permissions in the admin site.</p><a class="btn btn-primary-action" href="{% url 'admin:index' %}">Open Django Admin <i class="bi bi-arrow-up-right"></i></a></div></div></main>
+{% endblock %}

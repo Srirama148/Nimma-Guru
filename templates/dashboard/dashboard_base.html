@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ dashboard_title }} | Nimma Guru{% endblock %}
+{% block meta_description %}{{ dashboard_title }} for Nimma Guru.{% endblock %}
+{% block body_class %}dashboard-body{% endblock %}
+{% block extra_head %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="dashboard-frame">
+    {% include "dashboard/components/sidebar.html" %}
+    <div class="dashboard-main-column">
+        {% include "dashboard/components/topbar.html" %}
+        <main class="dashboard-content" id="dashboard-content">
+            {% block dashboard_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+{% endblock %}

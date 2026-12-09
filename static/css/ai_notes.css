@@ -1,0 +1,39 @@
+.ai-notes-page {
+	max-width: 1040px;
+}
+
+.generated-note-content {
+	color: #25334a;
+	font-size: 1.02rem;
+	line-height: 1.8;
+	overflow-wrap: anywhere;
+}
+
+@media print {
+	body * {
+		visibility: hidden;
+	}
+
+	.ai-notes-page,
+	.ai-notes-page * {
+		visibility: visible;
+	}
+
+	.ai-notes-page {
+		position: absolute;
+		inset: 0;
+		max-width: none;
+		padding: 0 !important;
+	}
+
+	.note-actions,
+	.ai-notes-page > nav,
+	.ai-notes-page > .d-flex {
+		display: none !important;
+	}
+
+	.card {
+		border: 0 !important;
+		box-shadow: none !important;
+	}
+}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ course.title }} Progress | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/learning.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="learning-page progress-page">
+    <a href="{% if student_view %}{% url 'courses:learn' course.slug %}{% else %}{% url 'courses:preview' course.slug %}{% endif %}" class="learning-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to course</a>
+    <header class="progress-page-heading"><p class="dashboard-eyebrow">{% if student_view %}MY LEARNING{% else %}COURSE ANALYTICS{% endif %}</p><h1>{{ course.title }}</h1><p>{{ course.subject.name }} · Semester {{ course.subject.semester }}</p></header>
+    {% if student_view %}
+        <section class="progress-summary"><div><span>Course progress</span><strong>{{ enrollment.progress_percentage }}%</strong></div>{% include "learning/components/progress_bar.html" with percentage=enrollment.progress_percentage label="Course progress" %}<p>{{ enrollment.completed_lessons }} of {{ enrollment.total_lessons }} published lessons completed.</p>{% if enrollment.status == 'completed' %}<b><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Course Completed</b>{% endif %}</section>
+        <section class="progress-lesson-list"><h2>Lesson progress</h2>{% for lesson in lessons %}<div class="progress-lesson-row"><i class="bi {% if lesson.pk in completed_lesson_ids %}bi-check-circle-fill is-complete{% else %}bi-circle{% endif %}" aria-hidden="true"></i><span>{{ lesson.title }}</span><span>{% if lesson.pk in completed_lesson_ids %}Completed{% else %}Not completed{% endif %}</span></div>{% empty %}<p>This course has no published lessons yet.</p>{% endfor %}</section>
+    {% else %}
+        <section class="progress-summary"><div><span>Enrolled students</span><strong>{{ enrollments.paginator.count }}</strong></div></section>
+        {% if enrollments %}<div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Student</th><th>Enrollment date</th><th>Status</th><th>Lessons</th><th>Progress</th></tr></thead><tbody>{% for enrollment in enrollments %}<tr><td>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</td><td>{{ enrollment.enrolled_at|date:"M j, Y" }}</td><td>{{ enrollment.get_status_display }}</td><td>{{ enrollment.completed_lessons }} / {{ enrollment.total_lessons }}</td><td>{% include "learning/components/progress_bar.html" with percentage=enrollment.progress_percentage label="Student course progress" %}</td></tr>{% endfor %}</tbody></table></div>
+            {% if enrollments.paginator.num_pages > 1 %}<nav class="dashboard-pagination" aria-label="Enrollment pages">{% if enrollments.has_previous %}<a href="?page={{ enrollments.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ enrollments.number }} of {{ enrollments.paginator.num_pages }}</span>{% if enrollments.has_next %}<a href="?page={{ enrollments.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+        {% else %}<section class="learning-empty"><i class="bi bi-people" aria-hidden="true"></i><h2>No active enrollments</h2><p>Students who enroll in this course will appear here.</p></section>{% endif %}
+    {% endif %}
+</main>
+{% endblock %}

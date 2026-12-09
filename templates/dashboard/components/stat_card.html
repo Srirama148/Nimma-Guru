@@ -1,0 +1,10 @@
+<article class="dashboard-stat">
+    <div class="stat-icon"><i class="bi {{ stat.icon }}" aria-hidden="true"></i></div>
+    <p>{{ stat.label }}</p>
+    {% if stat.value is None %}
+    <strong class="stat-number">0</strong>
+    <small>{{ stat.note }}</small>
+    {% else %}
+    <strong class="stat-number">{{ stat.value }}</strong>
+    {% endif %}
+</article>

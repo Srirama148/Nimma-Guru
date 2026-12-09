@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat History | Nimma Guru{% endblock %}
+{% block body_class %}ai-chat-page{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/ai_chat.css' %}">{% endblock %}
+{% block content %}
+<main class="ai-history-page">
+    <header class="ai-history-header">
+        <div><p class="ai-chat-eyebrow">Nimma Guru AI</p><h1>Your conversations</h1><p>Only you can access your chat history.</p></div>
+        <a class="btn btn-primary" href="{% url 'ai_assistant:new' %}"><i class="bi bi-plus-lg"></i> New chat</a>
+    </header>
+    <form class="ai-history-search" method="get" action="{% url 'ai_assistant:history' %}">
+        <label class="visually-hidden" for="conversation-search">Search conversations</label>
+        <input class="form-control" id="conversation-search" type="search" name="q" value="{{ search }}" placeholder="Search conversations">
+        <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+    </form>
+    <section class="ai-history-list">
+        {% for conversation in page_obj %}
+        <article class="ai-history-item">
+            <a href="{% url 'ai_assistant:conversation' conversation.pk %}">
+                <i class="bi bi-chat-left-text"></i>
+                <span><strong>{{ conversation.title }}</strong><small>{% if conversation.course %}{{ conversation.course.title }} · {% endif %}{{ conversation.updated_at|date:"M j, Y · g:i A" }}</small></span>
+            </a>
+            <form method="post" action="{% url 'ai_assistant:delete' conversation.pk %}">
+                {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ conversation.title }}" data-confirm="Delete this conversation permanently?"><i class="bi bi-trash"></i></button>
+            </form>
+        </article>
+        {% empty %}
+        <div class="ai-history-empty"><i class="bi bi-chat-square-text"></i><h2>No conversations found</h2><p>Start a new course-focused chat to see it here.</p></div>
+        {% endfor %}
+    </section>
+    {% if page_obj.has_other_pages %}
+    <nav class="ai-pagination" aria-label="Conversation pages">
+        {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?q={{ search|urlencode }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-outline-primary" href="?q={{ search|urlencode }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+    <a class="ai-dashboard-link" href="{% url dashboard_route %}"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+</main>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/ai_chat.js' %}" defer></script>{% endblock %}

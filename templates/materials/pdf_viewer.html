@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}View {{ material.title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/materials.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}<main class="materials-page"><section class="container viewer-page"><header class="viewer-heading"><div><p class="materials-kicker">PDF material</p><h1>{{ material.title }}</h1></div><a class="materials-button materials-button-light" href="{% url 'materials:download' material.pk %}"><i class="bi bi-download" aria-hidden="true"></i> Download</a></header><iframe class="pdf-frame" src="{% url 'materials:stream' material.pk %}" title="PDF viewer for {{ material.title }}"></iframe></section></main>{% endblock %}

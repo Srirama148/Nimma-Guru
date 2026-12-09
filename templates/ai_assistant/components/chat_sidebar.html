@@ -1,0 +1,28 @@
+<aside class="ai-chat-sidebar" data-chat-sidebar>
+    <div class="ai-sidebar-brand">
+        <a href="{% url 'home' %}" class="ai-brand-mark"><i class="bi bi-mortarboard-fill"></i></a>
+        <span><strong>Nimma Guru</strong><small>AI study assistant</small></span>
+        <button class="ai-sidebar-close" type="button" aria-label="Close sidebar" data-sidebar-close><i class="bi bi-x-lg"></i></button>
+    </div>
+    <a class="ai-new-chat-button" href="{% url 'ai_assistant:new' %}"><i class="bi bi-plus-lg"></i> New chat</a>
+    <form class="ai-sidebar-search" method="get" action="{% url 'ai_assistant:history' %}">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <label class="visually-hidden" for="sidebar-conversation-search">Search conversations</label>
+        <input id="sidebar-conversation-search" type="search" name="q" placeholder="Search chats">
+    </form>
+    <div class="ai-sidebar-list-heading">Recent conversations <a href="{% url 'ai_assistant:history' %}">View all</a></div>
+    <nav class="ai-conversation-list" aria-label="Recent conversations">
+        {% for item in conversations %}
+        <div class="ai-conversation-row{% if conversation.pk == item.pk %} active{% endif %}">
+            <a href="{% url 'ai_assistant:conversation' item.pk %}" title="{{ item.title }}"><i class="bi bi-chat-left"></i><span>{{ item.title }}</span></a>
+            <form method="post" action="{% url 'ai_assistant:delete' item.pk %}">
+                {% csrf_token %}<button type="submit" aria-label="Delete {{ item.title }}" title="Delete conversation" data-confirm="Delete this conversation?"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+        {% empty %}
+        <p class="ai-sidebar-empty">Your conversations will appear here.</p>
+        {% endfor %}
+    </nav>
+    <div class="ai-sidebar-footer"><a href="{% url dashboard_route %}"><i class="bi bi-arrow-left"></i> Back to dashboard</a></div>
+</aside>
+<button class="ai-sidebar-backdrop" type="button" aria-label="Close conversation sidebar" data-sidebar-close></button>

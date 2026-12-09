@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ note.title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/ai_notes.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container py-5 ai-notes-page">
+    <nav aria-label="Breadcrumb" class="mb-3"><a href="{% url 'ai_notes:notes' %}">AI Notes</a> <span class="text-muted">/ {{ note.get_note_type_display }}</span></nav>
+    <article class="card border-0 shadow-sm">
+        <header class="card-header bg-white p-4 d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div><p class="text-success fw-semibold mb-1">{{ note.get_note_type_display }}</p><h1 class="h3 mb-2">{{ note.title }}</h1><p class="text-muted mb-0">{{ note.study_material.title }} · Generated {{ note.created_at|date:"M j, Y · g:i A" }}</p></div>
+            <div class="d-flex gap-2 note-actions">
+                <button type="button" class="btn btn-outline-primary" id="copy-notes"><i class="bi bi-copy me-1"></i>Copy</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+                <a href="{% url 'ai_notes:notes' %}" class="btn btn-primary">New notes</a>
+            </div>
+        </header>
+        <div class="card-body p-4 p-lg-5">
+            <div id="generated-note-content" class="generated-note-content">{{ note.generated_content|linebreaksbr }}</div>
+        </div>
+    </article>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <a href="{% url 'ai_notes:notes_history' %}" class="btn btn-link px-0">View generated notes history</a>
+        <form method="post" action="{% url 'ai_notes:notes_delete' note.pk %}" onsubmit="return confirm('Delete these generated notes?');">
+            {% csrf_token %}<button class="btn btn-outline-danger" type="submit">Delete notes</button>
+        </form>
+    </div>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/ai_notes.js' %}" defer></script>{% endblock %}

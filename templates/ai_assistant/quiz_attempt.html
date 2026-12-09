@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/ai_quiz.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container py-5 ai-quiz-page">
+    <header class="mb-4"><a href="{% url 'ai_quiz:generator' %}" class="small">AI Quiz Generator</a><h1 class="h2 mt-2">{{ quiz.title }}</h1><p class="text-muted mb-0">{{ quiz.course.title }} · {{ quiz.get_difficulty_display }} · {{ quiz.total_questions }} questions</p></header>
+    <form method="post" action="{% url 'ai_quiz:submit' quiz.pk %}" id="ai-quiz-attempt-form">
+        {% csrf_token %}<input type="hidden" name="submission_key" value="{{ submission_key }}">
+        {% for question in questions %}
+        <fieldset class="card border-0 shadow-sm mb-3 quiz-question" data-question-index="{{ forloop.counter0 }}" {% if not forloop.first %}hidden{% endif %}>
+            <div class="card-body p-4">
+                <legend class="h5">Question {{ forloop.counter }} of {{ quiz.total_questions }}</legend>
+                <p class="fs-5">{{ question.question_text }}</p>
+                {% for key, option in question.options.items %}
+                <label class="quiz-option"><input class="form-check-input me-2" type="radio" name="answer_{{ question.pk }}" value="{{ key }}"><span><strong>{{ key }}.</strong> {{ option }}</span></label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endfor %}
+        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <button class="btn btn-outline-secondary" id="quiz-previous" type="button" disabled>Previous</button>
+            <span id="quiz-question-position" class="text-muted" aria-live="polite">Question 1 of {{ quiz.total_questions }}</span>
+            <button class="btn btn-outline-primary" id="quiz-next" type="button">Next</button>
+            <button class="btn btn-primary" id="quiz-submit" type="submit">Submit Quiz</button>
+        </div>
+    </form>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/ai_quiz.js' %}" defer></script>{% endblock %}

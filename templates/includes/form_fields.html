@@ -1,0 +1,25 @@
+{% if form.non_field_errors %}
+<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for field in form %}
+    {% if field.field.widget.input_type == "checkbox" %}
+    <div class="form-check form-check-line">
+        {{ field }}
+        <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+    {% else %}
+    <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>
+        {% if field.field.widget.input_type == "password" %}
+        <div class="password-input-wrap">
+            {{ field }}
+            <button class="password-toggle" type="button" data-password-toggle data-target="{{ field.id_for_label }}" aria-label="Show {{ field.label|lower }}"><i class="bi bi-eye" aria-hidden="true"></i></button>
+        </div>
+        {% else %}
+        {{ field }}
+        {% endif %}
+        {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+    </div>
+    {% endif %}
+    {% if field.errors %}<div class="field-errors" role="alert">{{ field.errors }}</div>{% endif %}
+{% endfor %}

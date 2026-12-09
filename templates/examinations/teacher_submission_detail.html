@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Results | {{ exam.title }}{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold mb-1">Assessment Results</p>
+            <h1 class="mb-0">{{ exam.title }}</h1>
+        </div>
+        <a href="{% url 'examinations:manage_questions' exam.pk %}" class="btn btn-outline-primary">Back to Exam</a>
+    </div>
+
+    {% if attempts %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Submitted At</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attempt in attempts %}
+                        <tr>
+                            <td>{{ attempt.student.get_full_name|default:attempt.student.username }}</td>
+                            <td>{{ attempt.submitted_at|date:"M d, Y H:i"|default:"—" }}</td>
+                            <td>{{ attempt.score }}</td>
+                            <td>{{ attempt.percentage }}%</td>
+                            <td>
+                                {% if attempt.passed %}
+                                    <span class="badge bg-success-subtle text-success">Passed</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">No students have submitted this examination yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

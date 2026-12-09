@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Teacher Examinations | Nimma Guru{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold mb-1">Assessment Setup</p>
+            <h1 class="mb-0">My Examinations</h1>
+        </div>
+        <a href="{% url 'examinations:create_exam' %}" class="btn btn-primary">Create Exam</a>
+    </div>
+
+    {% if exams %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle exam-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th>Questions</th>
+                        <th>Pass %</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                        <tr>
+                            <td>{{ exam.title }}</td>
+                            <td>{{ exam.course.title }}</td>
+                            <td><span class="badge bg-light text-dark">{{ exam.get_status_display }}</span></td>
+                            <td>{{ exam.question_count }}</td>
+                            <td>{{ exam.passing_percentage }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'examinations:manage_questions' exam.pk %}" class="btn btn-sm btn-outline-primary">Manage Questions</a>
+                                    <a href="{% url 'examinations:select_question_set' exam.pk %}" class="btn btn-sm btn-outline-secondary">Select Question Set</a>
+                                    <a href="{% url 'examinations:assign_students' exam.pk %}" class="btn btn-sm btn-outline-info">Assign Students</a>
+                                    <a href="{% url 'examinations:preview_exam' exam.pk %}" class="btn btn-sm btn-outline-success">Preview Examination</a>
+                                    <a href="{% url 'examinations:view_results' exam.pk %}" class="btn btn-sm btn-outline-dark">View Results</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">No examinations created yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

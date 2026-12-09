@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Study Materials | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/materials.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="materials-page">
+    <header class="materials-hero"><div class="container materials-hero-inner"><div><p class="materials-kicker">Learning library</p><h1>Study Materials</h1><p>Find course notes and video lessons by department, semester, and subject.</p></div>{% if request.user.is_authenticated and request.user.role == "teacher" and request.user.teacher_status == "approved" %}<a class="materials-button" href="{% url 'materials:create' %}"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Upload material</a>{% endif %}</div></header>
+    <section class="container materials-content">
+        <form class="materials-filter" method="get" role="search">
+            <label class="filter-search"><span class="visually-hidden">Search materials</span><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" value="{{ filters.q }}" placeholder="Search title or description"></label>
+            <label><span>Department</span><select name="department" class="form-select"><option value="">All departments</option>{% for item in departments %}<option value="{{ item }}" {% if filters.department == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+            <label><span>Semester</span><select name="semester" class="form-select"><option value="">All semesters</option>{% for value,label in semester_choices %}<option value="{{ value }}" {% if filters.semester == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <label><span>Subject</span><select name="subject" class="form-select"><option value="">All subjects</option>{% for item in subjects %}<option value="{{ item.pk }}" {% if filters.subject == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.name }} · {{ item.department }}</option>{% endfor %}</select></label>
+            <label><span>Course</span><select name="course" class="form-select"><option value="">All courses</option>{% for item in courses %}<option value="{{ item.pk }}" {% if filters.course == item.pk|stringformat:"s" %}selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></label>
+            <label><span>Type</span><select name="type" class="form-select"><option value="">PDF and video</option>{% for value,label in material_type_choices %}<option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <div class="filter-actions"><button class="materials-button" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button><a class="materials-button materials-button-light" href="{% url 'materials:list' %}">Clear</a></div>
+        </form>
+
+        <div class="materials-results-heading"><div><p class="materials-kicker">Browse resources</p><h2>{{ materials.paginator.count }} material{{ materials.paginator.count|pluralize }}</h2></div>{% if materials.paginator.num_pages > 1 %}<span>Page {{ materials.number }} of {{ materials.paginator.num_pages }}</span>{% endif %}</div>
+        {% if materials %}<div class="material-card-grid">{% for material in materials %}{% include "materials/components/material_card.html" with material=material %}{% endfor %}</div>
+        {% else %}<div class="materials-empty"><i class="bi bi-journal-x" aria-hidden="true"></i><h2>No materials match these filters</h2><p>Try another subject or clear the filters to see the full library.</p><a class="materials-button materials-button-light" href="{% url 'materials:list' %}">Clear filters</a></div>{% endif %}
+        {% if materials.has_other_pages %}<nav class="materials-pagination" aria-label="Study materials pages">{% if materials.has_previous %}<a href="?q={{ filters.q|urlencode }}&department={{ filters.department|urlencode }}&semester={{ filters.semester }}&subject={{ filters.subject }}&course={{ filters.course }}&type={{ filters.type }}&page={{ materials.previous_page_number }}" aria-label="Previous page"><i class="bi bi-arrow-left"></i> Previous</a>{% endif %}<span>Page {{ materials.number }} of {{ materials.paginator.num_pages }}</span>{% if materials.has_next %}<a href="?q={{ filters.q|urlencode }}&department={{ filters.department|urlencode }}&semester={{ filters.semester }}&subject={{ filters.subject }}&course={{ filters.course }}&type={{ filters.type }}&page={{ materials.next_page_number }}" aria-label="Next page">Next <i class="bi bi-arrow-right"></i></a>{% endif %}</nav>{% endif %}
+    </section>
+</main>
+{% endblock %}

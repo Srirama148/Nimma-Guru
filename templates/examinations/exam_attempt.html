@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Attempt {{ exam.title }}{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/examinations.css' %}">
+{% endblock %}
+{% block content %}
+<section class="container-fluid py-4 exam-shell">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="exam-topbar">
+                <div>
+                    <p class="text-uppercase text-primary fw-semibold mb-1">Nimma Guru</p>
+                    <h2 class="mb-0">{{ exam.title }}</h2>
+                </div>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span class="badge bg-light text-dark">{{ exam.subject.name }}</span>
+                    <span class="badge bg-light text-dark">{{ questions|length }} Questions</span>
+                    <span class="badge bg-light text-dark">{{ answered_count }} Answered</span>
+                </div>
+            </div>
+            <div class="progress exam-progress" role="progressbar" aria-label="Exam completion">
+                <div class="progress-bar" style="width: {{ progress_percentage }}%"></div>
+            </div>
+
+            <div class="exam-question-panel mt-4">
+                {% if current_question %}
+                    <div class="question-meta mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="fw-semibold">Question {{ current_index|add:1 }} of {{ questions|length }}</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">{{ current_question.get_question_type_display }}</span>
+                    </div>
+                    <h3>{{ current_question.question_text }}</h3>
+
+                    <form method="post" action="{% url 'examinations:save_answer' attempt.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="question_id" value="{{ current_question.pk }}">
+
+                        {% if current_question.question_type == 'mcq' %}
+                            <div class="option-list mt-4">
+                                {% for option_label in 'ABCD' %}
+                                    {% if option_label == 'A' %}
+                                        {% with value=current_question.option_a %}
+                                            <label class="option-item {% if current_answer and current_answer.selected_answer == 'A' %}selected{% endif %}">
+                                                <input type="radio" name="selected_answer" value="A" {% if current_answer and current_answer.selected_answer == 'A' %}checked{% endif %}>
+                                                <span class="option-letter">A</span>
+                                                <span>{{ value }}</span>
+                                            </label>
+                                        {% endwith %}
+                                    {% elif option_label == 'B' %}
+                                        {% with value=current_question.option_b %}
+                                            <label class="option-item {% if current_answer and current_answer.selected_answer == 'B' %}selected{% endif %}">
+                                                <input type="radio" name="selected_answer" value="B" {% if current_answer and current_answer.selected_answer == 'B' %}checked{% endif %}>
+                                                <span class="option-letter">B</span>
+                                                <span>{{ value }}</span>
+                                            </label>
+                                        {% endwith %}
+                                    {% elif option_label == 'C' %}
+                                        {% with value=current_question.option_c %}
+                                            <label class="option-item {% if current_answer and current_answer.selected_answer == 'C' %}selected{% endif %}">
+                                                <input type="radio" name="selected_answer" value="C" {% if current_answer and current_answer.selected_answer == 'C' %}checked{% endif %}>
+                                                <span class="option-letter">C</span>
+                                                <span>{{ value }}</span>
+                                            </label>
+                                        {% endwith %}
+                                    {% elif option_label == 'D' %}
+                                        {% with value=current_question.option_d %}
+                                            <label class="option-item {% if current_answer and current_answer.selected_answer == 'D' %}selected{% endif %}">
+                                                <input type="radio" name="selected_answer" value="D" {% if current_answer and current_answer.selected_answer == 'D' %}checked{% endif %}>
+                                                <span class="option-letter">D</span>
+                                                <span>{{ value }}</span>
+                                            </label>
+                                        {% endwith %}
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% elif current_question.question_type == 'multiple_select' %}
+                            <div class="option-list mt-4">
+                                {% with selected_values=current_answer.selected_answer|default:'' %}
+                                    <label class="option-item {% if 'A' in selected_values %}selected{% endif %}">
+                                        <input type="checkbox" name="selected_answer" value="A" {% if 'A' in selected_values %}checked{% endif %}>
+                                        <span class="option-letter">A</span>
+                                        <span>{{ current_question.option_a }}</span>
+                                    </label>
+                                    <label class="option-item {% if 'B' in selected_values %}selected{% endif %}">
+                                        <input type="checkbox" name="selected_answer" value="B" {% if 'B' in selected_values %}checked{% endif %}>
+                                        <span class="option-letter">B</span>
+                                        <span>{{ current_question.option_b }}</span>
+                                    </label>
+                                    <label class="option-item {% if 'C' in selected_values %}selected{% endif %}">
+                                        <input type="checkbox" name="selected_answer" value="C" {% if 'C' in selected_values %}checked{% endif %}>
+                                        <span class="option-letter">C</span>
+                                        <span>{{ current_question.option_c }}</span>
+                                    </label>
+                                    <label class="option-item {% if 'D' in selected_values %}selected{% endif %}">
+                                        <input type="checkbox" name="selected_answer" value="D" {% if 'D' in selected_values %}checked{% endif %}>
+                                        <span class="option-letter">D</span>
+                                        <span>{{ current_question.option_d }}</span>
+                                    </label>
+                                {% endwith %}
+                            </div>
+                        {% elif current_question.question_type == 'true_false' %}
+                            <div class="option-list mt-4">
+                                <label class="option-item {% if current_answer and current_answer.selected_answer == 'TRUE' %}selected{% endif %}">
+                                    <input type="radio" name="selected_answer" value="TRUE" {% if current_answer and current_answer.selected_answer == 'TRUE' %}checked{% endif %}>
+                                    <span class="option-letter">T</span>
+                                    <span>True</span>
+                                </label>
+                                <label class="option-item {% if current_answer and current_answer.selected_answer == 'FALSE' %}selected{% endif %}">
+                                    <input type="radio" name="selected_answer" value="FALSE" {% if current_answer and current_answer.selected_answer == 'FALSE' %}checked{% endif %}>
+                                    <span class="option-letter">F</span>
+                                    <span>False</span>
+                                </label>
+                            </div>
+                        {% elif current_question.question_type == 'fill_in_the_blanks' %}
+                            <div class="mt-4">
+                                <label class="form-label" for="answer_text">Your answer</label>
+                                <input id="answer_text" type="text" name="answer_text" class="form-control" value="{{ current_answer.answer_text|default:'' }}" placeholder="Type your answer here">
+                            </div>
+                        {% elif current_question.question_type == 'short_answer' %}
+                            <div class="mt-4">
+                                <label class="form-label" for="answer_text">Short answer</label>
+                                <textarea id="answer_text" name="answer_text" class="form-control" rows="4" placeholder="Type a brief answer">{{ current_answer.answer_text|default:'' }}</textarea>
+                            </div>
+                        {% elif current_question.question_type == 'long_answer' %}
+                            <div class="mt-4">
+                                <label class="form-label" for="answer_text">Long answer</label>
+                                <textarea id="answer_text" name="answer_text" class="form-control" rows="8" placeholder="Write your detailed response">{{ current_answer.answer_text|default:'' }}</textarea>
+                            </div>
+                        {% elif current_question.question_type == 'descriptive' %}
+                            <div class="mt-4">
+                                <label class="form-label" for="answer_text">Descriptive answer</label>
+                                <textarea id="answer_text" name="answer_text" class="form-control" rows="10" placeholder="Write a detailed response">{{ current_answer.answer_text|default:'' }}</textarea>
+                            </div>
+                        {% elif current_question.question_type == 'match_the_following' %}
+                            <div class="mt-4">
+                                {% if current_question.options.pairs %}
+                                    {% for pair in current_question.options.pairs %}
+                                        <div class="row g-2 align-items-center mb-3">
+                                            <input type="hidden" name="match_left" value="{{ pair.left }}">
+                                            <div class="col-md-5"><div class="fw-semibold">{{ pair.left }}</div></div>
+                                            <div class="col-md-7">
+                                                <select name="match_right" class="form-select">
+                                                    <option value="">Select matching option</option>
+                                                    {% for item in current_question.options.pairs %}
+                                                        <option value="{{ item.right }}">{{ item.right }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="alert alert-warning">No match pairs are configured for this question.</div>
+                                {% endif %}
+                            </div>
+                        {% elif current_question.question_type == 'numerical' %}
+                            <div class="mt-4">
+                                <label class="form-label" for="answer_text">Numerical answer</label>
+                                <input id="answer_text" type="number" step="any" name="answer_text" class="form-control" value="{{ current_answer.answer_text|default:'' }}" placeholder="Enter numeric value">
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between mt-4 flex-wrap gap-2">
+                            <a href="{% if prev_question %}{% url 'examinations:attempt' attempt.pk %}?question_id={{ prev_question.pk }}&filter={{ question_filter }}{% else %}#{% endif %}" class="btn btn-outline-secondary {% if not prev_question %}disabled{% endif %}">Previous</a>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">Save Answer</button>
+                                <button type="submit" class="btn btn-outline-primary" name="bookmark" value="1">Save for Revision</button>
+                            </div>
+                            <a href="{% if next_question %}{% url 'examinations:attempt' attempt.pk %}?question_id={{ next_question.pk }}&filter={{ question_filter }}{% else %}#{% endif %}" class="btn btn-outline-secondary {% if not next_question %}disabled{% endif %}">Next</a>
+                        </div>
+                    </form>
+                    <div class="mt-3">
+                        <form method="post" action="{% url 'examinations:submit_exam' attempt.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-success w-100" type="submit" onclick="return confirm('Are you sure you want to submit your examination?')">Submit Exam</button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">No questions have been added to this examination yet.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="col-lg-4 exam-sidebar">
+            <div class="timer-box">
+                <div class="timer-ring" data-expires-at="{{ attempt.expires_at|date:'c' }}" data-submit-url="{% url 'examinations:submit_exam' attempt.pk %}">
+                    <span id="countdown-display">--:--</span>
+                </div>
+            </div>
+            <div class="question-palette">
+                {% for question in questions %}
+                    <a href="{% url 'examinations:attempt' attempt.pk %}?question_id={{ question.pk }}&filter={{ question_filter }}" class="palette-item {% if current_question and question.pk == current_question.pk %}active{% elif answer_map and question.pk in answer_map %}answered{% endif %}">
+                        {{ forloop.counter }}
+                    </a>
+                {% endfor %}
+            </div>
+            <div class="stats-list mt-4">
+                <div class="stat-pill"><span>Answered</span><strong>{{ answered_count }}</strong></div>
+                <div class="stat-pill"><span>Unanswered</span><strong>{{ unanswered_count }}</strong></div>
+                <div class="stat-pill"><span>Bookmarked</span><strong>{{ bookmarked_count }}</strong></div>
+            </div>
+            <div class="sidebar-actions mt-4">
+                <a href="{% url 'examinations:attempt' attempt.pk %}?filter=bookmarked" class="btn btn-outline-primary w-100 mb-2">View Bookmarked</a>
+                <a href="{% url 'examinations:attempt' attempt.pk %}?filter=unanswered" class="btn btn-outline-primary w-100 mb-2">View Unanswered</a>
+                <a href="{% url 'examinations:attempt' attempt.pk %}?filter=answered" class="btn btn-outline-primary w-100">View Answered</a>
+            </div>
+        </aside>
+    </div>
+</section>
+{% block extra_js %}
+    <script src="{% static 'js/exam_timer.js' %}"></script>
+    <script src="{% static 'js/exam_navigation.js' %}"></script>
+{% endblock %}
+{% endblock %}

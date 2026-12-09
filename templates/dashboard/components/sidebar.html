@@ -1,0 +1,60 @@
+<aside class="dashboard-sidebar" aria-label="Dashboard navigation">
+    <a class="dashboard-brand" href="{% url 'home' %}">
+        <span class="dashboard-brand-mark"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+        <span>NIMMA GURU<small>Learning platform</small></span>
+    </a>
+    <p class="sidebar-label">WORKSPACE</p>
+    <nav class="sidebar-nav">
+        {% if dashboard_role == "student" %}
+        <a class="sidebar-link active" href="{% url 'student_dashboard' %}" aria-current="page"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
+        {% elif dashboard_role == "teacher" %}
+        <a class="sidebar-link active" href="{% url 'teacher_dashboard' %}" aria-current="page"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
+        {% else %}
+        <a class="sidebar-link active" href="{% url 'admin_dashboard' %}" aria-current="page"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
+        {% endif %}
+        {% if dashboard_role == "student" %}
+        <a class="sidebar-link" href="{% url 'student_analytics' %}"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Analytics</a>
+        <a class="sidebar-link" href="{% url 'certificates:student_list' %}"><i class="bi bi-award" aria-hidden="true"></i> My Certificates</a>
+        <a class="sidebar-link" href="{% url 'my_courses' %}"><i class="bi bi-journal-check" aria-hidden="true"></i> My Courses</a>
+        <a class="sidebar-link" href="{% url 'courses' %}"><i class="bi bi-collection" aria-hidden="true"></i> Courses</a>
+        <a class="sidebar-link" href="{% url 'materials' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Study Materials</a>
+        <a class="sidebar-link" href="{% url 'ai_assistant' %}"><i class="bi bi-stars" aria-hidden="true"></i> AI Assistant</a>
+        {% elif dashboard_role == "teacher" %}
+        <a class="sidebar-link" href="{% url 'teacher_analytics' %}"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Analytics</a>
+        <a class="sidebar-link" href="{% url 'certificates:teacher_manage' %}"><i class="bi bi-award" aria-hidden="true"></i> Certificate Management</a>
+        <a class="sidebar-link" href="{% url 'courses:teacher_courses' %}"><i class="bi bi-collection" aria-hidden="true"></i> My Courses</a>
+        <a class="sidebar-link" href="{% url 'teacher_dashboard' %}#learning-reports"><i class="bi bi-people" aria-hidden="true"></i> Learning Reports</a>
+        <a class="sidebar-link" href="{% url 'materials:teacher_materials' %}"><i class="bi bi-file-earmark" aria-hidden="true"></i> Materials</a>
+        {% else %}
+        <a class="sidebar-link" href="{% url 'admin_analytics' %}"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Analytics</a>
+        <a class="sidebar-link" href="{% url 'certificates:admin_manage' %}"><i class="bi bi-award" aria-hidden="true"></i> All Certificates</a>
+        <a class="sidebar-link" href="{% url 'admin:accounts_user_changelist' %}"><i class="bi bi-people" aria-hidden="true"></i> Users</a>
+        <a class="sidebar-link" href="{% url 'admin:accounts_user_changelist' %}?role__exact=teacher&amp;teacher_status__exact=pending"><i class="bi bi-person-check" aria-hidden="true"></i> Teacher approvals</a>
+        <a class="sidebar-link" href="{% url 'admin:index' %}"><i class="bi bi-sliders" aria-hidden="true"></i> Django Admin</a>
+        {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+        <a class="sidebar-link" href="{% url 'home' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to website</a>
+        <div class="sidebar-user">
+            <span class="sidebar-avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+            <span class="sidebar-user-name">{{ request.user.get_full_name|default:request.user.username }}<small>{{ request.user.get_role_display }}</small></span>
+        </div>
+    </div>
+</aside>
+
+<div class="dashboard-mobile-nav">
+    <button class="mobile-nav-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#dashboardMobileMenu" aria-controls="dashboardMobileMenu" aria-expanded="false">
+        <i class="bi bi-list" aria-hidden="true"></i><span>Dashboard menu</span>
+    </button>
+    <div class="collapse" id="dashboardMobileMenu">
+        <nav class="mobile-nav-links" aria-label="Mobile dashboard navigation">
+            {% if dashboard_role == "student" %}
+            <a href="{% url 'student_dashboard' %}">Overview</a><a href="{% url 'student_analytics' %}">Analytics</a><a href="{% url 'certificates:student_list' %}">My Certificates</a><a href="{% url 'my_courses' %}">My Courses</a><a href="{% url 'courses' %}">Courses</a><a href="{% url 'materials' %}">Study Materials</a><a href="{% url 'ai_assistant' %}">AI Assistant</a>
+            {% elif dashboard_role == "teacher" %}
+            <a href="{% url 'teacher_dashboard' %}">Overview</a><a href="{% url 'teacher_analytics' %}">Analytics</a><a href="{% url 'certificates:teacher_manage' %}">Certificate Management</a><a href="{% url 'courses:teacher_courses' %}">My Courses</a><a href="{% url 'teacher_dashboard' %}#learning-reports">Learning Reports</a><a href="{% url 'materials:teacher_materials' %}">Materials</a>
+            {% else %}
+            <a href="{% url 'admin_dashboard' %}">Overview</a><a href="{% url 'admin_analytics' %}">Analytics</a><a href="{% url 'certificates:admin_manage' %}">All Certificates</a><a href="{% url 'admin:accounts_user_changelist' %}">Users</a><a href="{% url 'admin:index' %}">Django Admin</a>
+            {% endif %}
+        </nav>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Teacher Application | Nimma Guru{% endblock %}
+{% block content %}
+<main class="auth-page"><div class="container auth-layout"><div class="auth-aside auth-aside-register"><span class="auth-aside-mark"><i class="bi bi-person-workspace"></i></span><p class="section-kicker">For educators</p><h1>Bring your<br>knowledge here.</h1><p>Teacher accounts are reviewed by an administrator before teaching access is enabled.</p><a href="{% url 'home' %}" class="text-link text-link-light">Back to home <i class="bi bi-arrow-right"></i></a></div><section class="auth-panel" aria-labelledby="teacher-register-title"><p class="section-kicker">Teacher application</p><h2 id="teacher-register-title">Request an account</h2><p class="auth-intro">Your account will remain pending until an administrator reviews your application.</p><form method="post" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary-action auth-submit" type="submit">Submit application <i class="bi bi-arrow-right"></i></button>
+</form><p class="auth-switch">Already applied? <a href="{% url 'login_ui' %}">Sign in to check status</a></p></section></div></main>
+{% endblock %}

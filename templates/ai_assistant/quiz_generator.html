@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI Quiz Generator | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/ai_quiz.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container py-5 ai-quiz-page">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div><p class="text-success fw-semibold mb-1">Practice from your course materials</p><h1 class="h2 mb-2">AI Quiz Generator</h1><p class="text-muted mb-0">Generate a multiple-choice quiz grounded in an enrolled course PDF.</p></div>
+        <a href="{% url 'ai_quiz:history' %}" class="btn btn-outline-primary">My Quiz History</a>
+    </div>
+    <section class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Quiz settings</h2>
+            {% if materials %}
+            <form method="post" action="{% url 'ai_quiz:generate' %}" id="ai-quiz-generation-form">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label" for="quiz-course">Course</label><select id="quiz-course" class="form-select" required><option value="">Select an enrolled course</option>{% for course in courses %}<option value="{{ course.pk }}">{{ course.title }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label" for="quiz-material">PDF Study Material</label><select id="quiz-material" class="form-select" name="material_id" required disabled><option value="">Select a course first</option>{% for material in materials %}<option value="{{ material.pk }}" data-course="{{ material.course_id }}">{{ material.title }} — {{ material.course.title }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label" for="quiz-difficulty">Difficulty</label><select id="quiz-difficulty" class="form-select" name="difficulty" required>{% for value, label in difficulties %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+                    <div class="col-md-6"><label class="form-label" for="quiz-count">Number of Questions</label><select id="quiz-count" class="form-select" name="number_of_questions" required>{% for count in question_counts %}<option value="{{ count }}">{{ count }} Questions</option>{% endfor %}</select></div>
+                    <div class="col-12 d-flex align-items-center gap-3 flex-wrap"><button class="btn btn-primary" id="generate-ai-quiz" type="submit"><i class="bi bi-stars me-1"></i>Generate Quiz</button><span id="quiz-loading" class="text-muted" role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Generating your quiz…</span></div>
+                </div>
+            </form>
+            {% else %}<div class="alert alert-info mb-0">No published PDF materials are available in your enrolled courses yet.</div>{% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/ai_quiz.js' %}" defer></script>{% endblock %}

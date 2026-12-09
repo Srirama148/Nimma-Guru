@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Login | Nimma Guru{% endblock %}
+{% block content %}
+<main class="auth-page"><div class="container auth-layout"><div class="auth-aside"><span class="auth-aside-mark"><i class="bi bi-mortarboard-fill"></i></span><p class="section-kicker">Welcome back</p><h1>Your next idea<br>is waiting.</h1><p>Return to a learning space designed to help you keep moving forward.</p><a href="{% url 'home' %}" class="text-link text-link-light">Back to home <i class="bi bi-arrow-right"></i></a></div><section class="auth-panel" aria-labelledby="login-title"><p class="section-kicker">Student account</p><h2 id="login-title">Sign in</h2><p class="auth-intro">Use your Nimma Guru username and password.</p><form method="post" novalidate>
+	{% csrf_token %}
+	{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+	{% include "includes/form_fields.html" %}
+	<a class="forgot-link" href="{% url 'password_reset' %}">Forgot password?</a>
+	<button class="btn btn-primary-action auth-submit" type="submit">Sign in <i class="bi bi-arrow-right"></i></button>
+</form><p class="auth-switch">New to Nimma Guru? <a href="{% url 'register_ui' %}">Create a student account</a></p><p class="auth-switch">Applying as a teacher? <a href="{% url 'register_teacher' %}">Teacher registration</a></p></section></div></main>
+{% endblock %}

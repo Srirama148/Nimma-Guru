@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Generated Answers | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/question_paper.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container question-paper-page qp-print-area">
+  <header class="qp-heading"><p class="qp-eyebrow">AI QUESTION PAPER ANSWERING</p><h1>{{ paper.title }}</h1><p>{{ paper.course.title }} · {{ paper.subject.name }}</p></header>
+  <div class="qp-toolbar no-print"><a class="btn btn-outline-secondary" href="{% url 'question_papers:questions' paper.pk %}">Back to questions</a><button type="button" class="btn btn-outline-primary" data-print>Print answers / Save as PDF</button></div>
+  {% if answers %}
+    {% for answer in answers %}
+    <article class="qp-card qp-answer">
+      <div class="qp-meta"><strong>Question {{ answer.question.question_number }}</strong><span>{{ answer.get_answer_type_display }}</span>{% if answer.question.marks %}<span>{{ answer.question.marks }} marks</span>{% endif %}</div>
+      <h2 class="h5 qp-question-text">{{ answer.question.question_text|linebreaksbr }}</h2>
+      <div class="qp-answer-content">{{ answer.generated_content|linebreaksbr }}</div>
+      {% if answer.source_references %}<div class="qp-sources"><strong>Supporting course references</strong><ul>{% for source in answer.source_references %}<li>{{ source.title }} — page {{ source.page_start }}{% if source.page_end != source.page_start %}–{{ source.page_end }}{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+      <div class="qp-actions no-print"><button class="btn btn-sm btn-outline-primary" type="button" data-copy="{{ answer.generated_content|escape }}">Copy answer</button>
+        <form method="post" action="{% url 'question_papers:answers' paper.pk %}" data-question-paper-form>{% csrf_token %}<input type="hidden" name="question_id" value="{{ answer.question_id }}"><input type="hidden" name="answer_type" value="{{ answer.answer_type }}"><button class="btn btn-sm btn-outline-secondary">Regenerate answer</button><span class="qp-submit-status" aria-live="polite"></span></form>
+      </div>
+    </article>
+    {% endfor %}
+  {% else %}<section class="qp-card"><p>No answers have been generated yet. Review your questions and choose Generate Answers.</p><a class="btn btn-primary" href="{% url 'question_papers:questions' paper.pk %}">Back to questions</a></section>{% endif %}
+</main>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/question_paper.js' %}" defer></script>{% endblock %}

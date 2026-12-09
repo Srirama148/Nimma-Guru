@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Student Registration | Nimma Guru{% endblock %}
+{% block content %}
+<main class="auth-page"><div class="container auth-layout"><div class="auth-aside auth-aside-register"><span class="auth-aside-mark"><i class="bi bi-stars"></i></span><p class="section-kicker">Start with curiosity</p><h1>Make learning<br>your own.</h1><p>Build a learning journey around the subjects and skills you want to explore.</p><a href="{% url 'courses' %}" class="text-link text-link-light">Explore subjects <i class="bi bi-arrow-right"></i></a></div><section class="auth-panel" aria-labelledby="register-title"><p class="section-kicker">Join the learning journey</p><h2 id="register-title">Create your student account</h2><p class="auth-intro">Fields marked required are needed to create your account.</p><form method="post" novalidate>
+	{% csrf_token %}
+	{% include "includes/form_fields.html" %}
+	<button class="btn btn-primary-action auth-submit" type="submit">Create student account <i class="bi bi-arrow-right"></i></button>
+</form><p class="auth-switch">Applying as a teacher? <a href="{% url 'register_teacher' %}">Teacher registration</a></p><p class="auth-switch">Already have an account? <a href="{% url 'login_ui' %}">Sign in</a></p></section></div></main>
+{% endblock %}

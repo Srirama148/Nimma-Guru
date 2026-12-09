@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Upload Question Paper | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/question_paper.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container question-paper-page">
+  <header class="qp-heading"><p class="qp-eyebrow">AI QUESTION PAPER ANSWERING</p><h1>Upload a question paper</h1><p>We will extract the questions from your text-based PDF so you can review and correct them before generating answers.</p></header>
+  <section class="qp-card">
+    <form method="post" enctype="multipart/form-data" data-question-paper-form>
+      {% csrf_token %}
+      <label class="form-label" for="course_id">Course</label>
+      <select class="form-select mb-3" id="course_id" name="course_id" required>
+        <option value="">Select an enrolled course</option>
+        {% for course in courses %}<option value="{{ course.pk }}" data-subject-id="{{ course.subject_id }}" data-subject-name="{{ course.subject.name }}">{{ course.title }} — {{ course.subject.name }}</option>{% endfor %}
+      </select>
+      {% if not courses %}<p class="text-muted">Enroll in a published course to upload a paper.</p>{% endif %}
+      <label class="form-label" for="subject_id">Subject</label>
+      <select class="form-select mb-3" id="subject_id" name="subject_id" required disabled><option value="">Select a course first</option></select>
+      <label class="form-label" for="paper-title">Question paper title</label>
+      <input class="form-control mb-3" id="paper-title" name="title" maxlength="200" required placeholder="e.g. Data Structures — Midterm">
+      <label class="form-label" for="paper-pdf">Question paper PDF</label>
+      <input class="form-control" id="paper-pdf" name="pdf_file" type="file" accept="application/pdf,.pdf" required>
+      <div class="form-text mb-4">PDF only · Maximum {{ max_upload_mb }} MB · Scanned image-only documents are not OCR processed.</div>
+      <button class="btn btn-primary" type="submit" {% if not courses %}disabled{% endif %}>Upload and extract questions</button>
+      <span class="qp-submit-status" aria-live="polite"></span>
+    </form>
+  </section>
+  <a class="qp-back-link" href="{% url 'question_papers:history' %}">View my question papers</a>
+</main>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/question_paper.js' %}" defer></script>{% endblock %}

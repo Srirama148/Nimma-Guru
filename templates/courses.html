@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Courses | Nimma Guru{% endblock %}
+{% block content %}
+<main>
+    <section class="page-hero page-hero-compact"><div class="container page-hero-inner"><p class="section-kicker">Build knowledge, one subject at a time</p><h1>Explore <em>courses.</em></h1><p>Browse the learning areas planned for Nimma Guru. Course cards below are UI examples only; no course database or enrollment is active yet.</p><div class="breadcrumb-line"><a href="{% url 'home' %}">Home</a><i class="bi bi-chevron-right"></i><span>Courses</span></div></div></section>
+    <section class="section-space" id="course-list"><div class="container"><div class="catalog-toolbar"><div><p class="section-kicker">A first look</p><h2>Subjects to explore</h2></div><span class="catalog-label"><i class="bi bi-info-circle"></i> Demonstration content only</span></div><div class="course-grid course-grid-page">{% for course in courses %}<article class="course-card"><div class="course-art {{ course.tone }}"><i class="bi {{ course.icon }}" aria-hidden="true"></i><span class="demo-tag">UI demo</span></div><div class="course-body"><p class="course-category">{{ course.category }}</p><h3>{{ course.title }}</h3><div class="course-meta"><span><i class="bi bi-bar-chart" aria-hidden="true"></i> {{ course.level }}</span><span><i class="bi bi-list-check" aria-hidden="true"></i> {{ course.duration }}</span></div><span class="course-link course-link-muted">Course details coming in a future phase</span></div></article>{% endfor %}</div></div></section>
+</main>
+{% endblock %}

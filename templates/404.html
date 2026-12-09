@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found | Nimma Guru{% endblock %}
+{% block content %}
+<main class="not-found-page"><div class="container not-found-content"><span class="not-found-code">404</span><p class="section-kicker">This page took a different turn</p><h1>We can't find<br><em>that page.</em></h1><p>The link may be out of date, or the page may have moved.</p><a class="btn btn-primary-action" href="{% url 'home' %}">Return to home <i class="bi bi-arrow-right"></i></a></div></main>
+{% endblock %}

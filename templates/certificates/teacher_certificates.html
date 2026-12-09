@@ -1,0 +1,60 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}Certificate Management | Nimma Guru{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">Teaching workspace</p><h2>Certificate Management</h2><p>Review certificate records and completion eligibility for courses you manage.</p></div>
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Course progress</p><h2>Student Completion Status</h2></div></div>
+    {% if course_progress %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table"><thead><tr><th>Student</th><th>Course</th><th>Enrollment</th><th>Lessons complete</th><th>Progress</th></tr></thead>
+            <tbody>{% for enrollment in course_progress %}<tr><td>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</td><td>{{ enrollment.course.title }}</td><td>{{ enrollment.get_status_display }}</td><td>{{ enrollment.completed_lessons_count }} / {{ enrollment.available_lessons_count }}</td><td>{{ enrollment.progress_percentage }}%</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-people" heading="No active course enrollments" message="Students enrolled in your courses will appear here with their completion progress." %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Examination eligibility</p><h2>Passed Formal Examinations</h2></div></div>
+    {% if eligible_examinations %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table"><thead><tr><th>Student</th><th>Examination</th><th>Course</th><th>Score</th><th>Submitted</th></tr></thead>
+            <tbody>{% for attempt in eligible_examinations %}<tr><td>{{ attempt.student.get_full_name|default:attempt.student.username }}</td><td>{{ attempt.examination.title }}</td><td>{{ attempt.examination.course.title }}</td><td>{{ attempt.score }} / {{ attempt.examination.maximum_marks }} ({{ attempt.percentage }}%)</td><td>{{ attempt.submitted_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-patch-check" heading="No pending examination achievements" message="Passed formal examination records for your courses will appear here before certificate issuance." %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Eligibility</p><h2>Eligible Course Completions</h2></div></div>
+    {% if eligible_students %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table"><thead><tr><th>Student</th><th>Course</th><th>Progress</th><th>Eligibility</th></tr></thead>
+            <tbody>{% for enrollment in eligible_students %}<tr><td>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</td><td>{{ enrollment.course.title }}</td><td>{{ enrollment.progress_percentage }}%</td><td>Eligible for automatic issuance</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-mortarboard" heading="No pending course certificates" message="Students become eligible after completing every published lesson in your course." %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Issued records</p><h2>Certificates for Your Courses</h2></div></div>
+    {% if issued_certificates %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table"><thead><tr><th>Student</th><th>Achievement</th><th>Type</th><th>Certificate ID</th><th>Issued</th><th>Status</th><th>PDF</th></tr></thead>
+            <tbody>{% for certificate in issued_certificates %}<tr><td>{{ certificate.student_name }}</td><td>{{ certificate.achievement_name }}</td><td>{{ certificate.get_certificate_type_display }}</td><td>{{ certificate.certificate_id }}</td><td>{{ certificate.issue_date|date:"M j, Y" }}</td><td>{{ certificate.get_status_display }}</td><td><a href="{% url 'certificates:pdf' certificate.certificate_id %}">View PDF</a></td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-award" heading="No certificates issued yet" message="Course and examination certificates for your courses will appear here." %}
+    {% endif %}
+</section>
+{% endblock %}

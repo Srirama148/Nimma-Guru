@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% block title %}Manage Questions | {{ exam.title }}{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold mb-1">Examination Setup</p>
+            <h1 class="mb-0">{{ exam.title }}</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'examinations:manage_questions' exam.pk %}" class="btn btn-outline-primary">Manage Questions</a>
+            <a href="{% url 'examinations:select_question_set' exam.pk %}" class="btn btn-outline-secondary">Select Question Set</a>
+            <a href="{% url 'examinations:assign_students' exam.pk %}" class="btn btn-outline-info">Assign Students</a>
+            <a href="{% url 'examinations:preview_exam' exam.pk %}" class="btn btn-outline-success">Preview Examination</a>
+            <a href="{% url 'examinations:view_results' exam.pk %}" class="btn btn-outline-dark">View Results</a>
+            <a href="{% url 'examinations:question_create' exam.pk %}" class="btn btn-primary">Add Question</a>
+            <form method="post" action="{% url 'examinations:manage_questions' exam.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="publish">
+                <button type="submit" class="btn btn-success publish-exam-btn" {% if not questions %}disabled{% endif %}>Publish Exam</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h3 class="h5 mb-3">Add / Edit Question</h3>
+                    <form method="post" action="{% url 'examinations:question_create' exam.pk %}" enctype="multipart/form-data" class="exam-question-form">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="question_type">Question Type</label>
+                                <select id="question_type" class="form-select" name="question_type" required>
+                                    {% for value, label in question_types %}
+                                        <option value="{{ value }}" {% if question and question.question_type == value %}selected{% elif not question and value == 'mcq' %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="marks">Marks</label>
+                                <input id="marks" class="form-control" type="number" min="1" name="marks" value="{{ question.marks|default:1 }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="difficulty">Difficulty</label>
+                                <select id="difficulty" class="form-select" name="difficulty" required>
+                                    {% for value, label in difficulty_choices %}
+                                        <option value="{{ value }}" {% if question and question.difficulty == value %}selected{% elif not question and value == 'medium' %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="question_text">Question</label>
+                                <textarea id="question_text" name="question_text" class="form-control" rows="4" required>{{ question.question_text|default:'' }}</textarea>
+                            </div>
+
+                            <div class="col-12 answer-block mcq-fields" style="display:none;">
+                                <label class="form-label">Multiple Choice Options</label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="option_a">Option A</label>
+                                        <input id="option_a" class="form-control" name="option_a" value="{{ question.option_a|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="option_b">Option B</label>
+                                        <input id="option_b" class="form-control" name="option_b" value="{{ question.option_b|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="option_c">Option C</label>
+                                        <input id="option_c" class="form-control" name="option_c" value="{{ question.option_c|default:'' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="option_d">Option D</label>
+                                        <input id="option_d" class="form-control" name="option_d" value="{{ question.option_d|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 answer-block multiple-select-fields" style="display:none;">
+                                <label class="form-label">Multiple Select Options</label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-check-label" for="ms_option_a">A</label>
+                                        <input id="ms_option_a" class="form-control" name="ms_option_a" value="{{ question.option_a|default:'' }}">
+                                        <input type="checkbox" class="form-check-input" name="multiple_select_correct_answer" value="A" {% if question and 'A' in question.correct_answer %}checked{% endif %}>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-check-label" for="ms_option_b">B</label>
+                                        <input id="ms_option_b" class="form-control" name="ms_option_b" value="{{ question.option_b|default:'' }}">
+                                        <input type="checkbox" class="form-check-input" name="multiple_select_correct_answer" value="B" {% if question and 'B' in question.correct_answer %}checked{% endif %}>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-check-label" for="ms_option_c">C</label>
+                                        <input id="ms_option_c" class="form-control" name="ms_option_c" value="{{ question.option_c|default:'' }}">
+                                        <input type="checkbox" class="form-check-input" name="multiple_select_correct_answer" value="C" {% if question and 'C' in question.correct_answer %}checked{% endif %}>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-check-label" for="ms_option_d">D</label>
+                                        <input id="ms_option_d" class="form-control" name="ms_option_d" value="{{ question.option_d|default:'' }}">
+                                        <input type="checkbox" class="form-check-input" name="multiple_select_correct_answer" value="D" {% if question and 'D' in question.correct_answer %}checked{% endif %}>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 answer-block true-false-fields" style="display:none;">
+                                <label class="form-label">True / False Options</label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="true_false_option_true">True</label>
+                                        <input id="true_false_option_true" class="form-control" name="true_false_option_true" value="{{ question.option_a|default:'True' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="true_false_option_false">False</label>
+                                        <input id="true_false_option_false" class="form-control" name="true_false_option_false" value="{{ question.option_b|default:'False' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 answer-block mcq-correct-answer" style="display:none;">
+                                <label class="form-label" for="correct_answer">Correct Answer</label>
+                                <select id="correct_answer" class="form-select" name="mcq_correct_answer" data-current-value="{{ question.correct_answer|default:'' }}">
+                                    <option value="">Select answer</option>
+                                    <option value="A" {% if question and question.correct_answer == 'A' %}selected{% endif %}>A</option>
+                                    <option value="B" {% if question and question.correct_answer == 'B' %}selected{% endif %}>B</option>
+                                    <option value="C" {% if question and question.correct_answer == 'C' %}selected{% endif %}>C</option>
+                                    <option value="D" {% if question and question.correct_answer == 'D' %}selected{% endif %}>D</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 answer-block true-false-correct-answer" style="display:none;">
+                                <label class="form-label" for="true_false_correct_answer">Correct Answer</label>
+                                <select id="true_false_correct_answer" class="form-select" name="true_false_correct_answer">
+                                    <option value="">Select answer</option>
+                                    <option value="TRUE" {% if question and question.correct_answer == 'TRUE' %}selected{% endif %}>True</option>
+                                    <option value="FALSE" {% if question and question.correct_answer == 'FALSE' %}selected{% endif %}>False</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label" for="negative_marks">Negative Marks</label>
+                                <input id="negative_marks" class="form-control" type="number" min="0" step="0.25" name="negative_marks" value="{{ question.negative_marks|default:'0' }}">
+                            </div>
+
+                            <div class="col-12 answer-block answer-key-block" style="display:none;">
+                                <label class="form-label" for="answer_key">Answer Key / Expected Response</label>
+                                <textarea id="answer_key" name="answer_key" class="form-control" rows="2">{{ question.answer_key|default:'' }}</textarea>
+                            </div>
+
+                            <div class="col-12 answer-block match-pair-fields" style="display:none;">
+                                <label class="form-label">Matching Pairs</label>
+                                <div id="match-pairs-wrapper">
+                                    {% if question and question.options.pairs %}
+                                        {% for pair in question.options.pairs %}
+                                            <div class="row g-2 match-pair-row mb-2">
+                                                <div class="col-md-5">
+                                                    <input type="text" class="form-control" name="match_left" value="{{ pair.left }}" placeholder="Left item">
+                                                </div>
+                                                <div class="col-md-5">
+                                                    <input type="text" class="form-control" name="match_right" value="{{ pair.right }}" placeholder="Right item">
+                                                </div>
+                                                <div class="col-md-2 d-flex align-items-center">
+                                                    <button type="button" class="btn btn-sm btn-outline-danger remove-match-pair">Remove</button>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="row g-2 match-pair-row mb-2">
+                                            <div class="col-md-5"><input type="text" class="form-control" name="match_left" placeholder="Left item"></div>
+                                            <div class="col-md-5"><input type="text" class="form-control" name="match_right" placeholder="Right item"></div>
+                                            <div class="col-md-2 d-flex align-items-center"><button type="button" class="btn btn-sm btn-outline-danger remove-match-pair">Remove</button></div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <button type="button" id="add-match-pair" class="btn btn-sm btn-outline-primary mt-2">Add Matching Pair</button>
+                            </div>
+
+                            <div class="col-12 answer-block numerical-fields" style="display:none;">
+                                <label class="form-label" for="numerical_tolerance">Acceptable Tolerance</label>
+                                <input id="numerical_tolerance" name="numerical_tolerance" class="form-control" type="number" step="any" value="{{ question.options.tolerance|default:'0' }}">
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="explanation">Explanation</label>
+                                <textarea id="explanation" name="explanation" class="form-control" rows="3">{{ question.explanation|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary add-question-btn">{% if question %}Update Question{% else %}Add Question{% endif %}</button>
+                            <a href="{% url 'examinations:manage_questions' exam.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h3 class="h5 mb-3">Questions</h3>
+                    {% if questions %}
+                        <div class="list-group">
+                            {% for question in questions %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <div class="fw-semibold mb-1">Q{{ forloop.counter }}. {{ question.question_text }}</div>
+                                            <div class="small text-muted">Type: {{ question.get_question_type_display }} · Marks: {{ question.marks }}{% if question.correct_answer %} · Correct answer: {{ question.correct_answer }}{% endif %}</div>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'examinations:question_edit' exam.pk question.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                            <form method="post" action="{% url 'examinations:question_delete' exam.pk question.pk %}">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" onclick="return confirm('Delete this question?')">Delete</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">No questions yet. Add your first question to begin.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm exam-summary">
+                <div class="card-body p-4">
+                    <h3 class="h5">Exam Summary</h3>
+                    <ul class="list-unstyled m-0">
+                        <li><strong>Status:</strong> {{ exam.get_status_display }}</li>
+                        <li><strong>Course:</strong> {{ exam.course.title }}</li>
+                        <li><strong>Subject:</strong> {{ exam.subject.name }}</li>
+                        <li><strong>Duration:</strong> {{ exam.duration_minutes }} mins</li>
+                        <li><strong>Passing:</strong> {{ exam.passing_percentage }}%</li>
+                        <li><strong>Total Marks:</strong> {{ exam.total_marks }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const questionTypeSelect = document.getElementById('question_type');
+    const answerBlocks = document.querySelectorAll('.answer-block');
+    const mcqFields = document.querySelectorAll('.mcq-fields, .mcq-correct-answer');
+    const multipleSelectFields = document.querySelectorAll('.multiple-select-fields');
+    const trueFalseFields = document.querySelectorAll('.true-false-fields, .true-false-correct-answer');
+    const answerKeyBlock = document.querySelector('.answer-key-block');
+    const matchFields = document.querySelector('.match-pair-fields');
+    const numericalFields = document.querySelector('.numerical-fields');
+    const addMatchPairBtn = document.getElementById('add-match-pair');
+    const wrapper = document.getElementById('match-pairs-wrapper');
+
+    function toggleQuestionFields() {
+        const type = questionTypeSelect.value;
+        answerBlocks.forEach((block) => {
+            block.style.display = 'none';
+        });
+
+        if (type === 'mcq') {
+            mcqFields.forEach((element) => element.style.display = 'block');
+        } else if (type === 'multiple_select') {
+            multipleSelectFields.forEach((element) => element.style.display = 'block');
+        } else if (type === 'true_false') {
+            trueFalseFields.forEach((element) => element.style.display = 'block');
+        } else if (type === 'fill_in_the_blanks' || type === 'short_answer' || type === 'long_answer' || type === 'descriptive' || type === 'numerical') {
+            if (answerKeyBlock) {
+                answerKeyBlock.style.display = 'block';
+            }
+            if (type === 'numerical' && numericalFields) {
+                numericalFields.style.display = 'block';
+            }
+        } else if (type === 'match_the_following') {
+            if (matchFields) {
+                matchFields.style.display = 'block';
+            }
+        }
+
+        if (type === 'mcq' || type === 'true_false') {
+            const correctAnswerBlock = type === 'mcq' ? document.querySelector('.mcq-correct-answer') : document.querySelector('.true-false-correct-answer');
+            if (correctAnswerBlock) {
+                correctAnswerBlock.style.display = 'block';
+            }
+        }
+    }
+
+    function validateQuestionForm(event) {
+        const type = questionTypeSelect.value;
+        const errors = [];
+
+        if (type === 'mcq') {
+            const optionFields = ['option_a', 'option_b', 'option_c', 'option_d'];
+            for (const field of optionFields) {
+                const input = document.getElementById(field);
+                if (!input || !input.value.trim()) {
+                    errors.push(`Option ${field.replace('option_', '').toUpperCase()} is required.`);
+                    break;
+                }
+            }
+            const selectedAnswer = document.querySelector('#correct_answer')?.value;
+            if (!selectedAnswer) {
+                errors.push('Please select the correct answer.');
+            }
+        } else if (type === 'multiple_select') {
+            const optionFields = ['ms_option_a', 'ms_option_b', 'ms_option_c', 'ms_option_d'];
+            for (const field of optionFields) {
+                const input = document.getElementById(field);
+                if (!input || !input.value.trim()) {
+                    errors.push(`Option ${field.replace('ms_option_', '').toUpperCase()} is required.`);
+                    break;
+                }
+            }
+            const selectedAnswers = document.querySelectorAll('input[name="multiple_select_correct_answer"]:checked');
+            if (selectedAnswers.length < 2) {
+                errors.push('Select at least two correct answers.');
+            }
+        } else if (type === 'true_false') {
+            const selectedAnswer = document.querySelector('#true_false_correct_answer')?.value;
+            if (!selectedAnswer || !['TRUE', 'FALSE'].includes(selectedAnswer)) {
+                errors.push('Please select True or False.');
+            }
+        } else if (type === 'fill_in_the_blanks' || type === 'short_answer' || type === 'long_answer' || type === 'descriptive' || type === 'numerical') {
+            const answerKey = document.getElementById('answer_key');
+            if (!answerKey || !answerKey.value.trim()) {
+                const label = type === 'fill_in_the_blanks' ? 'Provide the expected answer.' : type === 'numerical' ? 'Provide a valid numerical answer.' : 'Provide the answer guidelines or expected answer.';
+                errors.push(label);
+            }
+            if (type === 'numerical') {
+                const answerValue = answerKey?.value.trim();
+                if (answerValue && Number.isNaN(Number(answerValue))) {
+                    errors.push('Numerical questions require a valid numeric answer.');
+                }
+            }
+        } else if (type === 'match_the_following') {
+            const leftItems = document.querySelectorAll('input[name="match_left"]');
+            const rightItems = document.querySelectorAll('input[name="match_right"]');
+            const hasValidPair = Array.from(leftItems).some((left, index) => {
+                const right = rightItems[index];
+                return left && right && left.value.trim() && right.value.trim();
+            });
+            if (!hasValidPair) {
+                errors.push('Add at least one valid matching pair.');
+            }
+        }
+
+        if (errors.length) {
+            event.preventDefault();
+            alert(errors[0]);
+        }
+    }
+
+    function addMatchPairRow() {
+        if (!wrapper) return;
+        const row = document.createElement('div');
+        row.className = 'row g-2 match-pair-row mb-2';
+        row.innerHTML = `
+            <div class="col-md-5"><input type="text" class="form-control" name="match_left" placeholder="Left item"></div>
+            <div class="col-md-5"><input type="text" class="form-control" name="match_right" placeholder="Right item"></div>
+            <div class="col-md-2 d-flex align-items-center"><button type="button" class="btn btn-sm btn-outline-danger remove-match-pair">Remove</button></div>
+        `;
+        wrapper.appendChild(row);
+        attachRemoveListeners();
+    }
+
+    function attachRemoveListeners() {
+        document.querySelectorAll('.remove-match-pair').forEach((button) => {
+            button.onclick = function () {
+                const row = button.closest('.match-pair-row');
+                if (row) {
+                    row.remove();
+                }
+            };
+        });
+    }
+
+    if (questionTypeSelect) {
+        questionTypeSelect.addEventListener('change', toggleQuestionFields);
+        toggleQuestionFields();
+    }
+
+    if (addMatchPairBtn) {
+        addMatchPairBtn.addEventListener('click', addMatchPairRow);
+    }
+    if (document.querySelector('.exam-question-form')) {
+        document.querySelector('.exam-question-form').addEventListener('submit', validateQuestionForm);
+    }
+    attachRemoveListeners();
+});
+</script>
+{% endblock %}

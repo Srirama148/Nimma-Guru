@@ -1,0 +1,61 @@
+﻿{% extends "base.html" %}
+{% block title %}Examination Analytics | Nimma Guru{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold mb-1">Insights</p>
+            <h1 class="mb-0">Exam Performance Analytics</h1>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        {% if role == 'teacher' %}
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Created Exams</div><h3>{{ overview.created }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Attempts</div><h3>{{ overview.total_attempts }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Avg Marks</div><h3>{{ overview.average_marks|floatformat:1 }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Pass Rate</div><h3>{{ overview.pass_rate|floatformat:1 }}%</h3></div></div></div>
+        {% elif role == 'admin' %}
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Total Exams</div><h3>{{ overview.total_exams }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Published</div><h3>{{ overview.published }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Attempts</div><h3>{{ overview.total_attempts }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Pass Rate</div><h3>{{ overview.overall_pass_rate|floatformat:1 }}%</h3></div></div></div>
+        {% else %}
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Attempts</div><h3>{{ total_attempts }}</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Avg %</div><h3>{{ average_percentage|floatformat:1 }}%</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Highest</div><h3>{{ highest_percentage|floatformat:1 }}%</h3></div></div></div>
+            <div class="col-md-3"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="text-muted">Pass/Fail</div><h3>{{ passed }}/{{ failed }}</h3></div></div></div>
+        {% endif %}
+    </div>
+
+    {% if course_stats %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h5">Course-wise performance</h3>
+                <table class="table table-hover">
+                    <thead><tr><th>Course</th><th>Attempts</th><th>Average Score</th></tr></thead>
+                    <tbody>
+                        {% for row in course_stats %}
+                            <tr><td>{{ row.course__title }}</td><td>{{ row.total_attempts }}</td><td>{{ row.avg_score|floatformat:1 }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% elif stats %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h3 class="h5">Examination statistics</h3>
+                <table class="table table-hover">
+                    <thead><tr><th>Examination</th><th>Course</th><th>Attempts</th><th>Passes</th></tr></thead>
+                    <tbody>
+                        {% for row in stats %}
+                            <tr><td>{{ row.title }}</td><td>{{ row.course__title }}</td><td>{{ row.total_attempts }}</td><td>{{ row.pass_count }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

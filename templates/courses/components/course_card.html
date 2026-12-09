@@ -1,0 +1,9 @@
+<article class="course-card-live">
+    <div class="course-card-image">{% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="Thumbnail for {{ course.title }}" loading="lazy">{% else %}<i class="bi bi-journal-bookmark" aria-hidden="true"></i>{% endif %}</div>
+    <div class="course-card-content">
+        <p class="course-eyebrow">{{ course.category.name }}</p>
+        <h3><a href="{% url 'courses:detail' course.slug %}">{{ course.title }}</a></h3>
+        <div class="course-card-meta"><span><i class="bi bi-person" aria-hidden="true"></i> {{ course.teacher.get_full_name|default:course.teacher.username }}</span><span><i class="bi bi-book" aria-hidden="true"></i> {{ course.subject.name }}</span><span><i class="bi bi-calendar3" aria-hidden="true"></i> Semester {{ course.subject.semester }}</span><span><i class="bi bi-bar-chart" aria-hidden="true"></i> {{ course.get_difficulty_level_display }}</span></div>
+        <div class="course-card-footer"><span class="course-count">{{ course.duration }}</span><a class="course-button course-button-secondary" href="{% url 'courses:detail' course.slug %}">View details <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+    </div>
+</article>

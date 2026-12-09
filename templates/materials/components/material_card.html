@@ -1,0 +1,7 @@
+<article class="material-card">
+    <div class="material-card-top"><span class="material-type-icon {% if material.material_type == 'pdf' %}is-pdf{% else %}is-video{% endif %}"><i class="bi {% if material.material_type == 'pdf' %}bi-file-earmark-pdf{% else %}bi-play-btn{% endif %}" aria-hidden="true"></i></span><span class="material-type-label">{{ material.get_material_type_display }}</span>{% if material.status == "draft" %}<span class="material-draft-label">Draft</span>{% endif %}</div>
+    <h3><a href="{% url 'materials:detail' material.pk %}">{{ material.title }}</a></h3>
+    <p class="material-card-description">{{ material.description|truncatewords:22 }}</p>
+    <dl class="material-card-meta"><div><dt>Course</dt><dd>{{ material.course.title }}</dd></div><div><dt>Subject</dt><dd>{{ material.subject.name }}</dd></div><div><dt>Semester</dt><dd>{{ material.semester }}</dd></div></dl>
+    <div class="material-card-footer"><span>{{ material.uploaded_by.get_full_name|default:material.uploaded_by.username }}</span><a href="{% url 'materials:detail' material.pk %}" aria-label="View {{ material.title }}">Open <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+</article>

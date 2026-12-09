@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Question Papers | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/question_paper.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container question-paper-page">
+  <header class="qp-heading"><p class="qp-eyebrow">YOUR STUDY HISTORY</p><h1>My question papers</h1><p>Access your private uploads, extracted questions, and generated answers.</p><a class="btn btn-primary" href="{% url 'question_papers:upload' %}">Upload question paper</a></header>
+  {% if papers %}<div class="qp-question-list">{% for paper in papers %}
+    <section class="qp-card qp-history-card"><div><p class="qp-eyebrow">{{ paper.course.title }} · {{ paper.subject.name }}</p><h2 class="h5">{{ paper.title }}</h2><p>{{ paper.questions.count }} question(s) · {{ paper.created_at|date:"M j, Y" }} · {{ paper.get_extraction_status_display }}</p></div>
+      <div class="qp-actions"><a class="btn btn-sm btn-outline-primary" href="{% url 'question_papers:questions' paper.pk %}">Open questions</a><a class="btn btn-sm btn-outline-secondary" href="{% url 'question_papers:answers' paper.pk %}">View answers</a><form method="post" action="{% url 'question_papers:delete' paper.pk %}" data-confirm="Delete this question paper and all its answers?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form></div>
+    </section>
+  {% endfor %}</div>{% else %}<section class="qp-card"><p>You have not uploaded a question paper yet.</p><a href="{% url 'question_papers:upload' %}" class="btn btn-primary">Upload a PDF</a></section>{% endif %}
+  <section class="qp-card mt-4"><h2 class="h5">Recent generated answers</h2>{% if recent_answers %}<ul class="qp-recent-list">{% for answer in recent_answers %}<li><a href="{% url 'question_papers:answers' answer.question.question_paper_id %}">{{ answer.question.question_paper.title }} — Question {{ answer.question.question_number }}</a><span>{{ answer.get_answer_type_display }} · {{ answer.created_at|date:"M j, Y" }}</span></li>{% endfor %}</ul>{% else %}<p class="mb-0 text-muted">Generated answers will appear here.</p>{% endif %}</section>
+</main>
+{% endblock %}

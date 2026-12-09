@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Courses | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/courses.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="course-page">
+    <header class="course-hero"><div class="container"><p class="course-eyebrow">Nimma Guru learning catalog</p><h1>Explore courses</h1><p>Find published courses by subject, semester, or learning level.</p></div></header>
+    <section class="container course-shell" aria-labelledby="catalog-heading">
+        <div class="course-toolbar"><div><p class="course-eyebrow">Learning catalog</p><h2 id="catalog-heading">Available courses</h2></div><span class="course-count">{{ courses.paginator.count }} course{{ courses.paginator.count|pluralize }}</span></div>
+        <form class="course-filter" method="get" action="{% url 'courses' %}">
+            <div><label for="course-search">Search</label><input id="course-search" class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Title, subject, category"></div>
+            <div><label for="course-category">Category</label><select id="course-category" class="form-select" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.pk }}" {% if filters.category == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+            <div><label for="course-subject">Subject</label><select id="course-subject" class="form-select" name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.pk }}" {% if filters.subject == subject.pk|stringformat:'s' %}selected{% endif %}>{{ subject.name }} · Sem {{ subject.semester }}</option>{% endfor %}</select></div>
+            <div><label for="course-semester">Semester</label><select id="course-semester" class="form-select" name="semester"><option value="">All semesters</option>{% for value, label in semester_choices %}<option value="{{ value }}" {% if filters.semester == value|stringformat:'s' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <div><label for="course-level">Difficulty</label><select id="course-level" class="form-select" name="difficulty"><option value="">All levels</option>{% for value, label in difficulty_choices %}<option value="{{ value }}" {% if filters.difficulty == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+            <button class="course-button" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Filter</button>
+        </form>
+        {% if courses %}<div class="course-grid-live">{% for course in courses %}{% include "courses/components/course_card.html" with course=course %}{% endfor %}</div>
+            {% if courses.paginator.num_pages > 1 %}<nav class="course-pagination" aria-label="Course pages">{% if courses.has_previous %}<a href="?q={{ filters.q|urlencode }}&amp;category={{ filters.category }}&amp;subject={{ filters.subject }}&amp;semester={{ filters.semester }}&amp;difficulty={{ filters.difficulty }}&amp;page={{ courses.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ courses.number }} of {{ courses.paginator.num_pages }}</span>{% if courses.has_next %}<a href="?q={{ filters.q|urlencode }}&amp;category={{ filters.category }}&amp;subject={{ filters.subject }}&amp;semester={{ filters.semester }}&amp;difficulty={{ filters.difficulty }}&amp;page={{ courses.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+        {% else %}<div class="course-empty"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><p>No courses are available yet. Please check back soon.</p></div>{% endif %}
+    </section>
+</main>
+{% endblock %}

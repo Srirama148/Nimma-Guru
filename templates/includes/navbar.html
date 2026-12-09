@@ -1,0 +1,33 @@
+<nav class="navbar navbar-expand-xl site-nav" aria-label="Main navigation">
+    <div class="container nav-inner">
+        <a class="navbar-brand brand-lockup" href="{% url 'home' %}" aria-label="Nimma Guru home">
+            <span class="brand-mark" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+            <span>NIMMA GURU</span>
+        </a>
+        <button class="navbar-toggler nav-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavigation">
+            <ul class="navbar-nav ms-auto align-items-xl-center nav-links">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'courses' %}">Courses</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'materials' %}">Study Materials</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'ai_assistant' %}">AI Assistant</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
+                {% if request.user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">My Profile</a></li>
+                <li class="nav-item nav-register-item">
+                    <form method="post" action="{% url 'logout' %}" class="nav-logout-form">
+                        {% csrf_token %}
+                        <button class="nav-register" type="submit">Logout <i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+                    </form>
+                </li>
+                {% else %}
+                <li class="nav-item nav-auth-link"><a class="nav-link" href="{% url 'login_ui' %}">Login</a></li>
+                <li class="nav-item nav-register-item"><a class="nav-register" href="{% url 'register_ui' %}">Register <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

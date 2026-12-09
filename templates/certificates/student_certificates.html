@@ -1,0 +1,93 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}My Certificates | Nimma Guru{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">Achievements</p><h2>My Certificates</h2><p>Certificates are issued automatically when you meet course or examination requirements.</p></div>
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-end mb-4">
+        <label for="certificate-type" class="form-label mb-0">Certificate type</label>
+        <select id="certificate-type" name="type" class="form-select" style="max-width:260px">
+            <option value="">All Certificates</option>
+            {% for value, label in certificate_types %}
+            <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button class="dashboard-primary-link" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+    </form>
+
+    {% if has_certificates %}
+    {% if course_certificates %}
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Learning milestones</p><h2>Course Completion Certificates</h2></div></div>
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table">
+            <thead><tr><th>Certificate</th><th>Course</th><th>Certificate ID</th><th>Type</th><th>Issue date</th><th>Verification status</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for certificate in course_certificates %}
+                <tr>
+                    <td>{{ certificate.title }}</td>
+                    <td>{{ certificate.achievement_name }}</td>
+                    <td>{{ certificate.certificate_id }}</td>
+                    <td>{{ certificate.get_certificate_type_display }}</td>
+                    <td>{{ certificate.issue_date|date:"M j, Y" }}</td>
+                    <td>{% if certificate.is_valid %}<span class="badge text-bg-success">Valid</span>{% else %}<span class="badge text-bg-danger">Revoked</span>{% endif %}</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'certificates:detail' certificate.certificate_id %}">View Certificate</a>
+                        <a class="btn btn-sm btn-primary" href="{% url 'certificates:pdf' certificate.certificate_id %}?download=1">Download PDF</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if exam_certificates %}
+    <div class="dashboard-section-heading mt-4"><div><p class="dashboard-eyebrow">Assessment milestones</p><h2>Examination Achievement Certificates</h2></div></div>
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table">
+            <thead><tr><th>Certificate</th><th>Examination</th><th>Certificate ID</th><th>Type</th><th>Issue date</th><th>Verification status</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for certificate in exam_certificates %}
+                <tr>
+                    <td>{{ certificate.title }}</td>
+                    <td>{{ certificate.achievement_name }}</td>
+                    <td>{{ certificate.certificate_id }}</td>
+                    <td>{{ certificate.get_certificate_type_display }}</td>
+                    <td>{{ certificate.issue_date|date:"M j, Y" }}</td>
+                    <td>{% if certificate.is_valid %}<span class="badge text-bg-success">Valid</span>{% else %}<span class="badge text-bg-danger">Revoked</span>{% endif %}</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'certificates:detail' certificate.certificate_id %}">View Certificate</a>
+                        <a class="btn btn-sm btn-primary" href="{% url 'certificates:pdf' certificate.certificate_id %}?download=1">Download PDF</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="alert alert-info mb-0">No certificates available yet. Complete your courses or pass an eligible examination to earn certificates.</p>
+    {% if pending_courses %}
+    <div class="mt-3">
+        <h3 class="h5">Course completion progress</h3>
+        <ul class="list-group">
+            {% for enrollment in pending_courses %}
+            {% if enrollment.progress_percentage < 100 or enrollment.available_lessons_count == 0 %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <span>{{ enrollment.course.title }}</span>
+                <span>{{ enrollment.completed_lessons_count }} of {{ enrollment.available_lessons_count }} published lessons · {{ enrollment.progress_percentage }}%</span>
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    {% if failed_examination_count %}
+    <p class="alert alert-info mt-3">You have {{ failed_examination_count }} submitted examination attempt(s) that did not meet the configured pass requirement. Only passed formal examination attempts earn achievement certificates.</p>
+    {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

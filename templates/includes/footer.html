@@ -1,0 +1,35 @@
+<footer class="site-footer">
+    <div class="container footer-main">
+        <div class="footer-about">
+            <a class="brand-lockup footer-brand" href="{% url 'home' %}">
+                <span class="brand-mark" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+                <span>NIMMA GURU</span>
+            </a>
+            <p>Learn Smarter, Achieve Greater. A student-first space for learning, practice and academic support.</p>
+        </div>
+        <div class="footer-column">
+            <h2>Explore</h2>
+            <a href="{% url 'about' %}">About Us</a>
+            <a href="{% url 'courses' %}">Courses</a>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+        <div class="footer-column">
+            <h2>Learning</h2>
+            <a href="{% url 'materials' %}">Study Materials</a>
+            <a href="{% url 'ai_assistant' %}">AI Assistant</a>
+            <a href="{% url 'courses' %}#course-list">Browse subjects</a>
+        </div>
+        <div class="footer-column footer-contact">
+            <h2>Get in touch</h2>
+            <p>Questions about the platform?</p>
+            <a href="{% url 'contact' %}">Visit our contact page <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <span>Student learning, thoughtfully supported.</span>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container footer-bottom-inner">
+            <span>&copy; <span id="current-year">2026</span> Nimma Guru</span>
+            <span>Learn Smarter, Achieve Greater.</span>
+        </div>
+    </div>
+</footer>

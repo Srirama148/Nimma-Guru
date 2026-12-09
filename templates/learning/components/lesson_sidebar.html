@@ -1,0 +1,9 @@
+<aside class="lesson-sidebar" aria-label="Course curriculum">
+    <div class="lesson-sidebar-heading"><p>COURSE CURRICULUM</p><h2>{{ lessons|length }} lesson{{ lessons|length|pluralize }}</h2></div>
+    <ol class="lesson-list">
+        {% for lesson in lessons %}<li><a class="lesson-link {% if selected_lesson.pk == lesson.pk %}is-current{% endif %}" href="{% if preview_mode %}{% url 'courses:lesson_preview' course.slug lesson.pk %}{% else %}{% url 'courses:lesson' course.slug lesson.pk %}{% endif %}">
+            <span class="lesson-type-icon"><i class="bi {% if lesson.material_type == 'pdf' %}bi-file-earmark-pdf{% else %}bi-play-btn{% endif %}" aria-hidden="true"></i></span><span class="lesson-link-title">{{ lesson.title }}</span><span class="lesson-complete-icon">{% if lesson.is_completed_by_student %}<i class="bi bi-check-circle-fill" aria-label="Completed"></i>{% else %}<i class="bi bi-circle" aria-hidden="true"></i>{% endif %}</span>
+        </a></li>{% empty %}<li class="lesson-list-empty">No published lessons yet.</li>{% endfor %}
+    </ol>
+    {% if enrollment %}<div class="lesson-sidebar-progress">{% include "learning/components/progress_bar.html" with percentage=progress_percentage label="Course progress" %}<a href="{% url 'courses:progress' course.slug %}">View course progress</a></div>{% endif %}
+</aside>

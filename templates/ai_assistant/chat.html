@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}AI Chat | Nimma Guru{% endblock %}
+{% block body_class %}ai-chat-page{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/ai_chat.css' %}">{% endblock %}
+{% block content %}
+<main class="ai-chat-shell">
+    {% include "ai_assistant/components/chat_sidebar.html" %}
+    <section class="ai-chat-main" aria-label="Nimma Guru AI chat">
+        <header class="ai-chat-header">
+            <button class="ai-sidebar-toggle" type="button" aria-label="Toggle conversation sidebar" aria-expanded="false" data-sidebar-toggle><i class="bi bi-list"></i></button>
+            <div>
+                <p class="ai-chat-eyebrow">Nimma Guru AI</p>
+                <h1>{% if conversation %}{{ conversation.title }}{% else %}Ask your study materials{% endif %}</h1>
+                {% if selected_course %}<p class="ai-chat-scope"><i class="bi bi-book"></i> {{ selected_course.title }}{% if conversation.study_material %} · {{ conversation.study_material.title }}{% endif %}</p>{% endif %}
+            </div>
+            {% if conversation %}
+            <div class="ai-chat-header-actions">
+                <form method="post" action="{% url 'ai_assistant:clear' conversation.pk %}">
+                    {% csrf_token %}<button class="btn btn-outline-secondary btn-sm" type="submit" data-confirm="Clear all messages in this conversation?"><i class="bi bi-eraser"></i> Clear chat</button>
+                </form>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if not conversation and not selected_course %}
+        <div class="ai-chat-welcome">
+            <div class="ai-welcome-icon"><i class="bi bi-stars"></i></div>
+            <p class="ai-chat-eyebrow">Your learning companion</p>
+            <h2>What would you like to understand?</h2>
+            <p>Choose one of your courses to ask questions grounded in its published PDF study materials.</p>
+            {% if courses %}
+            <form class="ai-course-picker" method="get" action="{% url 'ai_assistant:new' %}">
+                <label for="welcome-course">Choose a course</label>
+                <select class="form-select" id="welcome-course" name="course_id" required>
+                    <option value="">Select your course</option>
+                    {% for course in courses %}<option value="{{ course.pk }}">{{ course.title }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-primary" type="submit">Continue <i class="bi bi-arrow-right"></i></button>
+            </form>
+            {% else %}
+            <p class="ai-chat-empty">No eligible courses are available. Enroll in a published course to use course-based AI Chat.</p>
+            <a href="{% url 'courses' %}" class="btn btn-primary">Browse courses</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="ai-chat-transcript" id="chat-transcript" aria-live="polite">
+            {% if not conversation or not chat_messages %}
+            <div class="ai-chat-welcome ai-chat-welcome-compact">
+                <div class="ai-welcome-icon"><i class="bi bi-mortarboard"></i></div>
+                <h2>Ask a question about {{ selected_course.title }}</h2>
+                <p>Answers are based on retrieved passages from published course PDFs. Retrieved sources are shown below each answer.</p>
+                {% if not conversation %}
+                <form class="ai-material-filter" method="get" action="{% url 'ai_assistant:new' %}">
+                    <input type="hidden" name="course_id" value="{{ selected_course.pk }}">
+                    <label for="material-scope">Optional: limit questions to one PDF</label>
+                    <select class="form-select" id="material-scope" name="material_id">
+                        <option value="">All published PDFs in this course</option>
+                        {% for material in materials %}<option value="{{ material.pk }}"{% if request.GET.material_id == material.pk|stringformat:"s" %} selected{% endif %}>{{ material.title }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-outline-primary btn-sm" type="submit">Apply PDF filter</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% for message in chat_messages %}
+                {% include "ai_assistant/components/message_bubble.html" with message=message %}
+            {% endfor %}
+        </div>
+
+        {% if conversation %}
+        <form class="ai-chat-input-form" method="post" action="{% url 'ai_assistant:send' conversation.pk %}" data-chat-form>
+        {% else %}
+        <form class="ai-chat-input-form" method="post" action="{% url 'ai_assistant:new' %}" data-chat-form>
+        {% endif %}
+            {% csrf_token %}
+            {% if conversation.study_material_id %}<input type="hidden" name="material_id" value="{{ conversation.study_material_id }}">{% endif %}
+            {% if not conversation %}<input type="hidden" name="course_id" value="{{ selected_course.pk }}">{% if request.GET.material_id %}<input type="hidden" name="material_id" value="{{ request.GET.material_id }}">{% endif %}{% endif %}
+            <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+            <label class="visually-hidden" for="chat-question">Your question</label>
+            {% include "ai_assistant/components/chat_input.html" %}
+        </form>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/ai_chat.js' %}" defer></script>{% endblock %}

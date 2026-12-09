@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate Verification | Nimma Guru{% endblock %}
+{% block content %}
+<main class="container py-5" style="max-width:760px">
+    <section class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <p class="text-uppercase text-muted small mb-2">Nimma Guru certificate registry</p>
+            {% if certificate %}
+                {% if certificate.status == "active" %}
+                <h1 class="h2 text-success"><i class="bi bi-patch-check-fill"></i> Certificate Valid</h1>
+                {% else %}
+                <h1 class="h2 text-danger"><i class="bi bi-patch-exclamation-fill"></i> Certificate Revoked</h1>
+                {% endif %}
+                <dl class="row mt-4">
+                    <dt class="col-sm-4">Certificate ID</dt><dd class="col-sm-8">{{ certificate.certificate_id }}</dd>
+                    <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ certificate.get_certificate_type_display }}</dd>
+                    <dt class="col-sm-4">Issued to</dt><dd class="col-sm-8">{{ verified_student_name }}</dd>
+                    <dt class="col-sm-4">Achievement</dt><dd class="col-sm-8">{{ certificate.achievement_name }}</dd>
+                    {% if verified_course_name %}<dt class="col-sm-4">Course</dt><dd class="col-sm-8">{{ verified_course_name }}</dd>{% endif %}
+                    <dt class="col-sm-4">Issue date</dt><dd class="col-sm-8">{{ certificate.issue_date|date:"F j, Y" }}</dd>
+                </dl>
+                {% if certificate.status == "revoked" %}<p class="alert alert-danger mb-0">This certificate is not valid. Contact Nimma Guru support for more information.</p>{% endif %}
+            {% else %}
+                <h1 class="h2">Certificate Not Found</h1>
+                <p class="mb-0">No certificate record matches the provided verification ID.</p>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

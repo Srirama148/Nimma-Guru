@@ -1,0 +1,12 @@
+<article class="enrollment-card">
+    <a class="enrollment-card-image" href="{% url 'courses:learn' enrollment.course.slug %}">
+        {% if enrollment.course.thumbnail %}<img src="{{ enrollment.course.thumbnail.url }}" alt="Thumbnail for {{ enrollment.course.title }}">{% else %}<i class="bi bi-journal-bookmark" aria-hidden="true"></i>{% endif %}
+    </a>
+    <div class="enrollment-card-body">
+        <div class="enrollment-card-heading"><span class="enrollment-status {% if enrollment.status == 'completed' %}is-completed{% endif %}">{{ enrollment.get_status_display }}</span><span>{{ enrollment.enrolled_at|date:"M j, Y" }}</span></div>
+        <h2><a href="{% url 'courses:learn' enrollment.course.slug %}">{{ enrollment.course.title }}</a></h2>
+        <p>{{ enrollment.course.teacher.get_full_name|default:enrollment.course.teacher.username }} · {{ enrollment.course.subject.name }} · Semester {{ enrollment.course.subject.semester }}</p>
+        {% include "learning/components/progress_bar.html" with percentage=enrollment.progress_percentage label="Course progress" %}
+        <a class="dashboard-primary-link" href="{% url 'courses:learn' enrollment.course.slug %}"><i class="bi bi-play-fill" aria-hidden="true"></i> Continue Learning</a>
+    </div>
+</article>

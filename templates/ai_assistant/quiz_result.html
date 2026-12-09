@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Quiz Results | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/ai_quiz.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container py-5 ai-quiz-page">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><p class="text-success fw-semibold mb-1">Attempt submitted</p><h1 class="h2 mb-1">{{ attempt.quiz.title }}</h1><p class="text-muted mb-0">{{ attempt.quiz.course.title }} · {{ attempt.submitted_at|date:"M j, Y · g:i A" }}</p></div><a href="{% url 'ai_quiz:generator' %}" class="btn btn-primary">Generate another quiz</a></div>
+    <section class="row g-3 mb-4" aria-label="Quiz score">
+        <div class="col-6 col-lg-3"><div class="card card-body h-100"><span class="text-muted">Score</span><strong class="h3 mb-0">{{ attempt.score }}/{{ attempt.total_questions }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="card card-body h-100"><span class="text-muted">Percentage</span><strong class="h3 mb-0">{{ attempt.percentage }}%</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="card card-body h-100"><span class="text-muted">Correct</span><strong class="h3 mb-0">{{ attempt.correct_answers }}</strong></div></div>
+        <div class="col-6 col-lg-3"><div class="card card-body h-100"><span class="text-muted">Incorrect / Unanswered</span><strong class="h3 mb-0">{{ attempt.incorrect_answers }} / {{ unanswered }}</strong></div></div>
+    </section>
+    <section class="card border-0 shadow-sm mb-4"><div class="card-body"><h2 class="h5">Answer summary</h2><div class="quiz-chart-wrap"><canvas id="quiz-result-chart" aria-label="Correct, incorrect and unanswered question chart" role="img"></canvas></div></div></section>
+    <section><h2 class="h4 mb-3">Question-wise Review</h2>
+        {% for item in answers %}
+        {% with answer=item.answer %}
+        <article class="card border-0 shadow-sm mb-3"><div class="card-body p-4">
+            <h3 class="h6">Question {{ answer.question.order }}{% if answer.is_correct %}<span class="badge text-bg-success ms-2">Correct</span>{% elif answer.selected_answer %}<span class="badge text-bg-danger ms-2">Incorrect</span>{% else %}<span class="badge text-bg-secondary ms-2">Unanswered</span>{% endif %}</h3>
+            <p>{{ answer.question.question_text }}</p>
+            <p class="mb-1">Your answer: <strong>{% if answer.selected_answer %}{{ answer.selected_answer }}. {{ item.selected_text }}{% else %}Unanswered{% endif %}</strong></p>
+            <p class="mb-1">Correct answer: <strong>{{ answer.question.correct_answer }}. {{ item.correct_text }}</strong></p>
+            <p class="text-muted mb-0">Explanation: {{ answer.question.explanation }}</p>
+        </div></article>
+        {% endwith %}
+        {% endfor %}
+    </section>
+    {{ chart_data|json_script:"quiz-result-data" }}
+</main>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/ai_quiz.js' %}" defer></script>
+{% endblock %}

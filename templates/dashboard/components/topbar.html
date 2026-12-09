@@ -1,0 +1,17 @@
+<header class="dashboard-topbar">
+    <div class="topbar-heading">
+        <p class="topbar-context">{{ dashboard_role|title }} workspace</p>
+        <h1>{{ dashboard_title }}</h1>
+    </div>
+    <div class="topbar-actions">
+        <button class="notification-button" type="button" disabled aria-label="Notifications coming soon" title="Notifications coming soon"><i class="bi bi-bell" aria-hidden="true"></i></button>
+        <a class="topbar-profile" href="{% url 'profile' %}">
+            {% if request.user.profile_picture %}<img src="{{ request.user.profile_picture.url }}" alt="">{% else %}<span>{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>{% endif %}
+            <span>{{ request.user.get_full_name|default:request.user.username }}<small>{{ request.user.get_role_display }}</small></span>
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="topbar-logout" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Log out</span></button>
+        </form>
+    </div>
+</header>

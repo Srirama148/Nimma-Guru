@@ -1,0 +1,12 @@
+<article class="ai-message ai-message-{{ message.role }}">
+    <div class="ai-message-avatar">
+        {% if message.role == "assistant" %}<i class="bi bi-stars"></i>{% else %}<i class="bi bi-person-fill"></i>{% endif %}
+    </div>
+    <div class="ai-message-body">
+        <div class="ai-message-meta"><strong>{% if message.role == "assistant" %}Nimma Guru AI{% else %}You{% endif %}</strong><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"M j, g:i A" }}</time></div>
+        <div class="ai-message-content">{{ message.content|linebreaksbr }}</div>
+        {% if message.role == "assistant" and message.sources.all %}
+        {% include "ai_assistant/components/source_reference.html" with sources=message.sources.all %}
+        {% endif %}
+    </div>
+</article>

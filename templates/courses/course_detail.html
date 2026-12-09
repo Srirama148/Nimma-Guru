@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ course.title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/courses.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="course-page">
+    <header class="course-hero"><div class="container"><p class="course-eyebrow">{{ course.category.name }}</p><h1>{{ course.title }}</h1><p>{{ course.subject.name }} · Semester {{ course.subject.semester }}</p></div></header>
+    <section class="container course-shell"><div class="course-detail-layout">
+        <div><div class="course-card-image course-detail-cover">{% if course.thumbnail %}<img src="{{ course.thumbnail.url }}" alt="Thumbnail for {{ course.title }}">{% else %}<i class="bi bi-journal-bookmark" aria-hidden="true"></i>{% endif %}</div>
+            <section class="course-panel mt-4"><h2>About this course</h2><p class="course-detail-description mt-3">{{ course.description }}</p></section>
+            <section class="course-placeholder"><h3>Course curriculum</h3>{% if lessons %}<ol class="course-curriculum-list">{% for lesson in lessons %}<li><i class="bi {% if lesson.material_type == 'pdf' %}bi-file-earmark-pdf{% else %}bi-play-btn{% endif %}" aria-hidden="true"></i><span>{{ lesson.title }}</span></li>{% endfor %}</ol>{% else %}<p>Lessons will appear here when they are published.</p>{% endif %}</section>
+        </div>
+        <aside class="course-panel"><h2>Course information</h2><div class="course-facts">
+            <div class="course-fact"><span>Teacher</span><strong>{{ course.teacher.get_full_name|default:course.teacher.username }}</strong></div>
+            <div class="course-fact"><span>Category</span><strong>{{ course.category.name }}</strong></div>
+            <div class="course-fact"><span>Subject</span><strong>{{ course.subject.name }}</strong></div>
+            <div class="course-fact"><span>Department</span><strong>{{ course.subject.department }}</strong></div>
+            <div class="course-fact"><span>Semester</span><strong>{{ course.subject.semester }}</strong></div>
+            <div class="course-fact"><span>Difficulty</span><strong>{{ course.get_difficulty_level_display }}</strong></div>
+            <div class="course-fact"><span>Estimated duration</span><strong>{{ course.duration }}</strong></div>
+            {% if can_manage %}<div class="course-fact"><span>Status</span><strong>{{ course.get_status_display }}</strong></div>{% endif %}
+        </div>
+        {% if can_manage and request.user.pk == course.teacher_id %}<div class="course-row-actions mt-4"><a class="course-button course-button-secondary" href="{% url 'courses:edit' course.slug %}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit course</a><a class="course-button course-button-secondary" href="{% url 'courses:delete' course.slug %}"><i class="bi bi-trash" aria-hidden="true"></i> Delete</a></div>{% endif %}
+        {% if request.user.is_authenticated and request.user.role == 'student' %}
+            {% if enrollment %}<a class="course-button course-button-primary mt-4" href="{% url 'courses:learn' course.slug %}"><i class="bi bi-play-circle" aria-hidden="true"></i> Continue Learning</a>
+            {% elif course.status == 'published' %}<form class="mt-4" method="post" action="{% url 'courses:enroll' course.slug %}">{% csrf_token %}<button class="course-button course-button-primary" type="submit"><i class="bi bi-plus-circle" aria-hidden="true"></i> Enroll Now</button></form>{% endif %}
+        {% elif can_manage %}<a class="course-button course-button-primary mt-4" href="{% url 'courses:preview' course.slug %}"><i class="bi bi-eye" aria-hidden="true"></i> Preview Learning Page</a>{% elif not request.user.is_authenticated and course.status == 'published' %}<a class="course-button course-button-primary mt-4" href="{% url 'login_ui' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign in to Enroll</a>{% endif %}
+        <a class="course-button course-button-secondary mt-4" href="{% url 'courses' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to courses</a>
+        </aside>
+    </div></section>
+</main>
+{% endblock %}

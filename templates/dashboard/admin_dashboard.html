@@ -1,0 +1,77 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}Admin Dashboard | Nimma Guru{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">Platform administration</p><h2>Welcome, {{ request.user.first_name|default:request.user.username }}.</h2><p>Monitor actual account activity and review teacher applications.</p></div>
+    <a class="dashboard-primary-link" href="{% url 'certificates:admin_manage' %}"><i class="bi bi-award" aria-hidden="true"></i> Certificate Management</a>
+    <a class="dashboard-primary-link" href="{% url 'admin:index' %}"><i class="bi bi-sliders" aria-hidden="true"></i> Open Django Admin</a>
+</section>
+
+<section class="dashboard-stats-grid admin-stats-grid" aria-label="Platform statistics">
+    {% for stat in stats %}{% include "dashboard/components/stat_card.html" with stat=stat %}{% endfor %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Database-backed analytics</p><h2>Platform Analytics</h2></div></div>
+    <div class="dashboard-chart-grid">
+        <article class="dashboard-chart-panel"><h3>Users by role</h3>
+            {% if role_chart %}<div class="dashboard-chart-wrap"><canvas data-chart="admin-roles" aria-label="Registered users by role" role="img"></canvas></div>{{ role_chart|json_script:"admin-role-chart-data" }}
+            {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-pie-chart" heading="No user data yet" message="Role counts will appear when accounts exist." %}{% endif %}
+        </article>
+        <article class="dashboard-chart-panel"><h3>Monthly registrations</h3>
+            {% if monthly_registrations %}<div class="dashboard-chart-wrap"><canvas data-chart="admin-monthly" aria-label="Monthly user registrations for the last year" role="img"></canvas></div>{{ monthly_registrations|json_script:"admin-monthly-chart-data" }}
+            {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-bar-chart" heading="No registration history" message="Monthly account totals will appear when registration data is available." %}{% endif %}
+        </article>
+        <article class="dashboard-chart-panel"><h3>Teacher approval status</h3>
+            {% if teacher_status_chart %}<div class="dashboard-chart-wrap"><canvas data-chart="admin-teachers" aria-label="Teacher applications by approval status" role="img"></canvas></div>{{ teacher_status_chart|json_script:"admin-teacher-chart-data" }}
+            {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-person-check" heading="No teacher applications" message="Teacher application status will appear here when applications are submitted." %}{% endif %}
+        </article>
+        <article class="dashboard-chart-panel"><h3>Enrollment status</h3>
+            {% if enrollment_status_chart %}<div class="dashboard-chart-wrap"><canvas data-chart="admin-enrollments" aria-label="Course enrollment status distribution" role="img"></canvas></div>{{ enrollment_status_chart|json_script:"admin-enrollment-chart-data" }}
+            {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-pie-chart" heading="No enrollments yet" message="Enrollment totals will appear here when students join courses." %}{% endif %}
+        </article>
+        <article class="dashboard-chart-panel"><h3>Course completion</h3>
+            {% if course_completion_chart %}<div class="dashboard-chart-wrap"><canvas data-chart="admin-completion" aria-label="Completed enrollments by course" role="img"></canvas></div>{{ course_completion_chart|json_script:"admin-course-completion-data" }}
+            {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-bar-chart" heading="No course completions yet" message="Course completion totals will appear when students finish published lessons." %}{% endif %}
+        </article>
+    </div>
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Enrollment records</p><h2>Course Enrollments</h2></div></div>
+    <form class="enrollment-admin-filters" method="get">
+        <label>Status<select name="status" class="form-select"><option value="">All statuses</option>{% for value, label in enrollment_status_choices %}<option value="{{ value }}" {% if enrollment_status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Course<select name="course" class="form-select"><option value="">All courses</option>{% for course in enrollment_courses %}<option value="{{ course.pk }}" {% if course_filter == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.title }}</option>{% endfor %}</select></label>
+        <button class="dashboard-primary-link" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Filter</button>
+    </form>
+    {% if enrollments %}<div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Student</th><th>Course</th><th>Teacher</th><th>Enrolled</th><th>Status</th><th>Progress</th></tr></thead><tbody>{% for enrollment in enrollments %}<tr><td>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</td><td>{{ enrollment.course.title }}</td><td>{{ enrollment.course.teacher.get_full_name|default:enrollment.course.teacher.username }}</td><td>{{ enrollment.enrolled_at|date:"M j, Y" }}</td><td>{{ enrollment.get_status_display }}</td><td>{{ enrollment.progress_percentage }}%</td></tr>{% endfor %}</tbody></table></div>
+        {% if enrollments.paginator.num_pages > 1 %}<nav class="dashboard-pagination" aria-label="Enrollment pages">{% if enrollments.has_previous %}<a href="?enrollment_page={{ enrollments.previous_page_number }}&amp;status={{ enrollment_status_filter }}&amp;course={{ course_filter }}">Previous</a>{% endif %}<span>Page {{ enrollments.number }} of {{ enrollments.paginator.num_pages }}</span>{% if enrollments.has_next %}<a href="?enrollment_page={{ enrollments.next_page_number }}&amp;status={{ enrollment_status_filter }}&amp;course={{ course_filter }}">Next</a>{% endif %}</nav>{% endif %}
+    {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-people" heading="No matching enrollments" message="Enrollment records will appear here when students join a course." %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Review queue</p><h2>Pending Teacher Approvals</h2></div><a class="dashboard-text-link" href="{% url 'admin:accounts_user_changelist' %}?role__exact=teacher&amp;teacher_status__exact=pending">Open user management <i class="bi bi-arrow-right"></i></a></div>
+    {% if pending_teachers %}
+    <div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Teacher</th><th>Email</th><th>Department</th><th>Qualification</th><th>Applied</th><th>Decision</th></tr></thead><tbody>
+        {% for teacher in pending_teachers %}<tr><td>{{ teacher.get_full_name|default:teacher.username }}</td><td>{{ teacher.email }}</td><td>{{ teacher.department|default:"Not provided" }}</td><td>{{ teacher.qualification|default:"Not provided" }}</td><td>{{ teacher.date_joined|date:"M j, Y" }}</td><td>{% if can_approve_teachers %}<div class="teacher-review-actions"><form method="post" action="{% url 'review_teacher' teacher.pk %}">{% csrf_token %}<button class="review-button approve-button" type="submit" name="decision" value="approve"><i class="bi bi-check2" aria-hidden="true"></i> Approve</button></form><form method="post" action="{% url 'review_teacher' teacher.pk %}">{% csrf_token %}<button class="review-button reject-button" type="submit" name="decision" value="reject"><i class="bi bi-x" aria-hidden="true"></i> Reject</button></form></div>{% else %}<span class="account-status status-inactive">View only</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-person-check" heading="No pending teacher applications" message="New teacher applications will appear here for review." %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Latest accounts</p><h2>Recently Registered Users</h2></div><a class="dashboard-text-link" href="{% url 'admin:accounts_user_changelist' %}">Manage users <i class="bi bi-arrow-right"></i></a></div>
+    {% if recent_users %}
+    <div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Registered</th><th>Account Status</th></tr></thead><tbody>
+        {% for item in recent_users %}<tr><td>{{ item.username }}</td><td>{{ item.get_full_name|default:"—" }}</td><td>{{ item.email|default:"—" }}</td><td><span class="role-badge">{{ item.get_role_display }}</span></td><td>{{ item.date_joined|date:"M j, Y" }}</td><td>{% if item.is_active %}<span class="account-status status-active">Active</span>{% else %}<span class="account-status status-inactive">Inactive</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if recent_users.paginator.num_pages > 1 %}<nav class="dashboard-pagination" aria-label="User table pages">{% if recent_users.has_previous %}<a href="?page={{ recent_users.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ recent_users.number }} of {{ recent_users.paginator.num_pages }}</span>{% if recent_users.has_next %}<a href="?page={{ recent_users.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+    {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-people" heading="No registered users" message="User accounts will appear here after registration." %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Learning library</p><h2>Recently Uploaded Materials</h2></div><a class="dashboard-text-link" href="{% url 'admin:materials_studymaterial_changelist' %}">Manage all materials <i class="bi bi-arrow-right"></i></a></div>
+    {% if recent_materials %}<div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Title</th><th>Course</th><th>Subject</th><th>Type</th><th>Status</th><th>Teacher</th><th>Downloads</th></tr></thead><tbody>{% for material in recent_materials %}<tr><td><a class="dashboard-text-link" href="{% url 'admin:materials_studymaterial_change' material.pk %}">{{ material.title }}</a></td><td>{{ material.course.title }}</td><td>{{ material.subject.name }}</td><td>{{ material.get_material_type_display }}</td><td>{{ material.get_status_display }}</td><td>{{ material.uploaded_by.username }}</td><td>{{ material.download_count }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{% include "dashboard/components/empty_state.html" with icon="bi-journal-x" heading="No materials uploaded yet" message="Study materials will appear here after teachers upload them." %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Administration</p><h2>Quick Actions</h2></div></div><div class="dashboard-shortcut-grid"><a class="dashboard-shortcut" href="{% url 'admin:accounts_user_changelist' %}"><i class="bi bi-people"></i><span>Manage Users</span><i class="bi bi-arrow-up-right"></i></a><a class="dashboard-shortcut" href="{% url 'admin:accounts_user_changelist' %}?role__exact=teacher&amp;teacher_status__exact=pending"><i class="bi bi-person-check"></i><span>Teacher Approvals</span><i class="bi bi-arrow-up-right"></i></a><a class="dashboard-shortcut" href="{% url 'admin:courses_course_changelist' %}"><i class="bi bi-collection"></i><span>Manage Courses</span><i class="bi bi-arrow-up-right"></i></a><a class="dashboard-shortcut" href="{% url 'admin:courses_coursecategory_changelist' %}"><i class="bi bi-tags"></i><span>Course Categories</span><i class="bi bi-arrow-up-right"></i></a><a class="dashboard-shortcut" href="{% url 'admin:courses_subject_changelist' %}"><i class="bi bi-book"></i><span>Manage Subjects</span><i class="bi bi-arrow-up-right"></i></a><a class="dashboard-shortcut" href="{% url 'admin:index' %}"><i class="bi bi-sliders"></i><span>Django Admin</span><i class="bi bi-arrow-up-right"></i></a></div></section>
+{% endblock %}

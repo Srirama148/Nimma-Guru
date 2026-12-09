@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/materials.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="materials-page"><header class="materials-hero"><div class="container materials-hero-inner"><div><p class="materials-kicker">Teacher workspace</p><h1>{{ page_title }}</h1><p>Attach a resource to one of your courses and choose its publication status.</p></div></div></header>
+    <section class="container material-form-wrap"><form class="material-form" method="post" enctype="multipart/form-data" data-upload-form novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="material-form-grid">
+        {% for field in form %}<div class="material-form-field {% if field.name == 'description' %}field-wide{% endif %}" data-field="{{ field.name }}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% if field.errors %}<ul class="material-field-errors">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}</div>{% endfor %}
+        </div>
+        {{ course_metadata|json_script:"material-course-metadata" }}
+        <div class="upload-progress" data-upload-progress hidden><div class="upload-progress-heading"><span>Uploading material</span><span data-progress-label>0%</span></div><progress max="100" value="0" data-progress-bar></progress></div>
+        <div class="material-form-actions"><button class="materials-button" type="submit" data-submit-button><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> {{ submit_label }}</button><a class="materials-button materials-button-light" href="{% if material %}{% url 'materials:detail' material.pk %}{% else %}{% url 'materials:teacher_materials' %}{% endif %}">Cancel</a></div>
+    </form></section>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/materials.js' %}" defer></script>{% endblock %}

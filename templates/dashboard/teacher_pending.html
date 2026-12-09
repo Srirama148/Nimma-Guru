@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Teacher Application Status | Nimma Guru{% endblock %}
+{% block content %}
+<main class="not-found-page"><div class="container not-found-content"><span class="not-found-code"><i class="bi bi-hourglass-split"></i></span><p class="section-kicker">Teacher application</p>{% if request.user.teacher_status == "rejected" %}<h1>Application<br><em>not approved.</em></h1><p>Your account does not have teacher access. Contact an administrator if you believe this is an error.</p>{% else %}<h1>Review is<br><em>in progress.</em></h1><p>Your teacher account is pending administrator approval. Teacher tools stay unavailable until approval.</p>{% endif %}<a class="btn btn-outline-action" href="{% url 'profile' %}">View profile <i class="bi bi-arrow-right"></i></a></div></main>
+{% endblock %}

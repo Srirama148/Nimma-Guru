@@ -1,0 +1,25 @@
+.ai-quiz-page {
+	max-width: 1040px;
+}
+
+.quiz-option {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.25rem;
+	border: 1px solid #dee2e6;
+	border-radius: 0.5rem;
+	padding: 0.75rem 1rem;
+	margin-top: 0.65rem;
+	cursor: pointer;
+}
+
+.quiz-option:has(input:checked) {
+	border-color: #0d6efd;
+	background: #f2f7ff;
+}
+
+.quiz-chart-wrap {
+	max-width: 480px;
+	height: 280px;
+	margin: 0 auto;
+}

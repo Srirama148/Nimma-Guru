@@ -1,0 +1,44 @@
+{% extends "dashboard/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Teacher Dashboard | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/learning.css' %}" rel="stylesheet">{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">Teaching workspace</p><h2>Welcome, {{ request.user.get_full_name|default:request.user.username }}!</h2><p>Manage your course content and publication status.</p></div>
+    <span class="approval-badge"><i class="bi bi-patch-check-fill"></i> Approved teacher</span>
+</section>
+
+<section class="dashboard-stats-grid" aria-label="Teaching overview">
+    {% for stat in stats %}{% include "dashboard/components/stat_card.html" with stat=stat %}{% endfor %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Your teaching content</p><h2>Recently Created Courses</h2></div><div class="dashboard-heading-actions"><a class="dashboard-text-link" href="{% url 'courses:teacher_courses' %}">My Courses</a><a class="dashboard-primary-link" href="{% url 'courses:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Create Course</a><a class="dashboard-primary-link" href="{% url 'materials:create' %}"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i> Upload Material</a><a class="dashboard-text-link" href="{% url 'materials:teacher_materials' %}">Manage Materials</a></div></div>
+    {% if courses %}<div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Course</th><th>Subject</th><th>Category</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>{% for course in courses %}<tr><td>{{ course.title }}</td><td>{{ course.subject.name }}</td><td>{{ course.category.name }}</td><td>{{ course.get_status_display }}</td><td>{{ course.created_at|date:"M j, Y" }}</td><td><a class="dashboard-text-link" href="{% url 'courses:edit' course.slug %}">Edit</a> · <a class="dashboard-text-link" href="{% url 'courses:detail' course.slug %}">View</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-easel2" heading="No courses created yet" message="Create a course draft to begin building your teaching library." action_url="/courses/create/" action_label="Create Course" %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Your latest uploads</p><h2>Recently Uploaded Materials</h2></div><a class="dashboard-text-link" href="{% url 'materials:teacher_materials' %}">Manage all materials <i class="bi bi-arrow-right"></i></a></div>
+    {% if recent_materials %}<div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Material</th><th>Course</th><th>Type</th><th>Status</th><th>Downloads</th></tr></thead><tbody>{% for material in recent_materials %}<tr><td><a class="dashboard-text-link" href="{% url 'materials:detail' material.pk %}">{{ material.title }}</a></td><td>{{ material.course.title }}</td><td>{{ material.get_material_type_display }}</td><td>{{ material.get_status_display }}</td><td>{{ material.download_count }}</td></tr>{% endfor %}</tbody></table></div>{% else %}{% include "dashboard/components/empty_state.html" with icon="bi-journal-plus" heading="No materials uploaded" message="Upload a PDF or video resource for one of your courses." action_url="/materials/upload/" action_label="Upload material" %}{% endif %}
+</section>
+
+<div class="dashboard-content-grid">
+    <section id="learning-reports" class="dashboard-section"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Learner activity</p><h2>Enrollment Overview</h2></div></div>
+        {% if enrollments %}<div class="dashboard-chart-wrap"><canvas data-chart="teacher-enrollments" aria-label="Student enrollments per course" role="img"></canvas></div>{{ enrollments|json_script:"teacher-enrollment-data" }}
+        {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-people" heading="No student enrollments yet" message="Enrollment totals will appear here for your courses." %}{% endif %}
+    </section>
+    <section class="dashboard-section"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Assessment workspace</p><h2>Online Examinations</h2></div></div>
+        <div class="dashboard-action-list"><a href="{% url 'examinations:create_exam' %}"><i class="bi bi-plus-square"></i> Create Examination</a><a href="{% url 'examinations:teacher_exams' %}"><i class="bi bi-collection"></i> Manage Examinations</a><a href="{% url 'examinations:teacher_exams' %}"><i class="bi bi-people"></i> Assign Students</a><a href="{% url 'examinations:teacher_analytics' %}"><i class="bi bi-clipboard-data"></i> View Examination Results</a><a href="{% url 'certificates:teacher_manage' %}"><i class="bi bi-award"></i> Certificate Management</a></div>
+        {% if exams %}
+        <div class="mt-3 table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Examination</th><th>Course</th><th>Status</th><th>Created</th></tr></thead><tbody>{% for exam in exams %}<tr><td>{{ exam.title }}</td><td>{{ exam.course.title }}</td><td>{{ exam.get_status_display }}</td><td>{{ exam.created_at|date:"M j, Y" }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}
+        <div class="mt-3 alert alert-info">No examinations created yet. Create your first examination.</div>
+        {% endif %}
+    </section>
+</div>
+<section class="dashboard-section dashboard-section-spaced"><div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Teaching insights</p><h2>Course Completion Overview</h2></div></div>
+    {% if completion_overview %}<div class="dashboard-chart-wrap"><canvas data-chart="teacher-completion" aria-label="Completed enrollments by course" role="img"></canvas></div>{{ completion_overview|json_script:"teacher-completion-data" }}{% endif %}
+    {% if course_reports %}<div class="table-responsive dashboard-table-wrap mt-3"><table class="table dashboard-table"><thead><tr><th>Course</th><th>Enrolled Students</th><th>Completed</th><th>Report</th></tr></thead><tbody>{% for report in course_reports %}<tr><td>{{ report.title }}</td><td>{{ report.enrollment_count }}</td><td>{{ report.completed_count }}</td><td><a class="dashboard-text-link" href="{% url 'courses:progress' report.slug %}">View students</a></td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-bar-chart-line" heading="No course reports yet" message="Course enrollment and completion totals will appear after students enroll." %}{% endif %}</section>
+{% endblock %}

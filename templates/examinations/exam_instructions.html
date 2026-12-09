@@ -1,0 +1,24 @@
+﻿{% extends "base.html" %}
+{% block title %}Exam Instructions | {{ exam.title }}{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="card shadow-sm border-0 mx-auto" style="max-width: 720px;">
+        <div class="card-body p-4 p-lg-5">
+            <p class="text-uppercase text-primary fw-semibold mb-2">Before you begin</p>
+            <h1 class="mb-3">{{ exam.title }}</h1>
+            <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item">Course: {{ exam.course.title }}</li>
+                <li class="list-group-item">Subject: {{ exam.subject.name }}</li>
+                <li class="list-group-item">Duration: {{ exam.duration_minutes }} minutes</li>
+                <li class="list-group-item">Total Questions: {{ exam.questions.count }}</li>
+                <li class="list-group-item">Passing Percentage: {{ exam.passing_percentage }}%</li>
+            </ul>
+            <p>{{ exam.description|default:"This examination tests your understanding of the selected course content." }}</p>
+            <form method="post" action="{% url 'examinations:start_exam' exam.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-primary btn-lg" type="submit">Begin Examination</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

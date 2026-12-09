@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ course.title }} Learning | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/learning.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="learning-page">
+    <header class="learning-topline"><a href="{% if preview_mode %}{% url 'courses:detail' course.slug %}{% else %}{% url 'my_courses' %}{% endif %}" class="learning-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> {% if preview_mode %}Course details{% else %}My courses{% endif %}</a><div><span>{{ course.subject.name }}</span><h1>{{ course.title }}</h1></div>{% if preview_mode %}<span class="preview-label">Teacher preview</span>{% elif enrollment.status == 'completed' %}<span class="preview-label is-done"><i class="bi bi-check-circle-fill"></i> Course Completed</span>{% endif %}</header>
+    <div class="learning-layout">
+        {% include "learning/components/lesson_sidebar.html" %}
+        <section class="lesson-content" aria-label="Selected lesson">
+            {% if selected_lesson %}
+                <div class="lesson-content-heading"><p>LESSON {{ selected_lesson.order|add:1 }}</p><h2>{{ selected_lesson.title }}</h2><div class="lesson-description">{{ selected_lesson.description|linebreaks }}</div></div>
+                    <div class="lesson-content-heading"><p>LESSON {{ selected_lesson.lesson_number }}</p><h2>{{ selected_lesson.title }}</h2><div class="lesson-description">{{ selected_lesson.description|linebreaks }}</div></div>
+                <div class="lesson-resource">
+                    {% if selected_lesson.material_type == 'pdf' %}
+                        <iframe class="lesson-pdf" src="{% url 'materials:stream' selected_lesson.pk %}" title="{{ selected_lesson.title }} PDF"></iframe>
+                    {% elif selected_lesson.video_file %}
+                        <video class="lesson-video" controls preload="metadata" src="{% url 'materials:stream' selected_lesson.pk %}">Your browser does not support video playback.</video>
+                    {% elif selected_lesson.video_embed_url %}
+                        <iframe class="lesson-video lesson-embed" src="{{ selected_lesson.video_embed_url }}" title="{{ selected_lesson.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    {% endif %}
+                    {% if selected_lesson.material_type == 'video' and selected_lesson.pdf_file %}<a class="lesson-resource-link" href="{% url 'materials:stream' selected_lesson.pk %}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Open companion PDF</a>{% endif %}
+                </div>
+                <div class="lesson-controls">
+                    {% if previous_lesson %}<a class="learning-button is-secondary" href="{% if preview_mode %}{% url 'courses:lesson_preview' course.slug previous_lesson.pk %}{% else %}{% url 'courses:lesson' course.slug previous_lesson.pk %}{% endif %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous Lesson</a>{% else %}<span></span>{% endif %}
+                    {% if enrollment and selected_lesson.is_completed_by_student %}<span class="lesson-completed-label"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Completed</span>
+                    {% elif enrollment %}<form data-complete-form method="post" action="{% url 'lesson_complete' selected_lesson.pk %}">{% csrf_token %}<button class="learning-button is-primary" type="submit"><i class="bi bi-check2" aria-hidden="true"></i> Mark as Completed</button></form>{% endif %}
+                    {% if next_lesson %}<a class="learning-button is-secondary" href="{% if preview_mode %}{% url 'courses:lesson_preview' course.slug next_lesson.pk %}{% else %}{% url 'courses:lesson' course.slug next_lesson.pk %}{% endif %}">Next Lesson <i class="bi bi-arrow-right" aria-hidden="true"></i></a>{% else %}<span></span>{% endif %}
+                </div>
+            {% else %}<section class="learning-empty"><i class="bi bi-journal-x" aria-hidden="true"></i><h2>No published lessons yet</h2><p>The course teacher has not published any lessons.</p></section>{% endif %}
+        </section>
+    </div>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/learning.js' %}" defer></script>{% endblock %}

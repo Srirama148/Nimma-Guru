@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AI Notes Generator | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/ai_notes.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container py-5 ai-notes-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="text-success fw-semibold mb-1">Study smarter</p>
+            <h1 class="h2 mb-2">AI Notes Generator</h1>
+            <p class="text-muted mb-0">Create clear study notes from published PDFs in your enrolled courses.</p>
+        </div>
+        <a href="{% url 'ai_notes:notes_history' %}" class="btn btn-outline-primary"><i class="bi bi-clock-history me-1"></i> All generated notes</a>
+    </div>
+
+    <section class="card border-0 shadow-sm mb-5">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Generate new notes</h2>
+            {% if materials %}
+            <form method="post" action="{% url 'ai_notes:notes_generate' %}" id="notes-generation-form">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="notes-course" class="form-label">Course</label>
+                        <select id="notes-course" class="form-select" required>
+                            <option value="">Select an enrolled course</option>
+                            {% for course in courses %}<option value="{{ course.pk }}">{{ course.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="notes-material" class="form-label">PDF study material</label>
+                        <select id="notes-material" name="material_id" class="form-select" required disabled>
+                            <option value="">Select a course first</option>
+                            {% for material in materials %}<option value="{{ material.pk }}" data-course="{{ material.course_id }}">{{ material.title }} — {{ material.course.title }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="notes-type" class="form-label">Notes type</label>
+                        <select id="notes-type" name="note_type" class="form-select" required>
+                            {% for value, label in note_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                        <button type="submit" class="btn btn-primary" id="generate-notes-button"><i class="bi bi-stars me-1"></i> Generate Notes</button>
+                        <span id="notes-loading" class="text-muted" role="status" aria-live="polite" hidden><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Generating notes. This may take a moment…</span>
+                    </div>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-info mb-0">There are no published PDF materials in your enrolled courses yet.</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">My Generated Notes</h2>
+            {% if recent_notes %}<a href="{% url 'ai_notes:notes_history' %}" class="link-primary">View history</a>{% endif %}
+        </div>
+        {% if recent_notes %}
+        <div class="list-group shadow-sm">
+            {% for note in recent_notes %}
+            <a href="{% url 'ai_notes:notes_detail' note.pk %}" class="list-group-item list-group-item-action py-3">
+                <div class="d-flex justify-content-between flex-wrap gap-2"><strong>{{ note.title }}</strong><small class="text-muted">{{ note.created_at|date:"M j, Y · g:i A" }}</small></div>
+                <span class="small text-muted">{{ note.get_note_type_display }} · {{ note.study_material.title }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card card-body border-0 shadow-sm text-muted">Your generated notes will appear here.</div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/ai_notes.js' %}" defer></script>{% endblock %}

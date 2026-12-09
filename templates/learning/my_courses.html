@@ -1,0 +1,13 @@
+{% extends "dashboard/dashboard_base.html" %}
+{% load static %}
+{% block title %}My Courses | Nimma Guru{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome"><div><p class="dashboard-eyebrow">My learning</p><h2>Your courses, all in one place</h2><p>Pick up a lesson or review your completed courses.</p></div><a class="dashboard-primary-link" href="{% url 'courses' %}"><i class="bi bi-compass" aria-hidden="true"></i> Browse courses</a></section>
+<nav class="learning-filter" aria-label="Filter courses">
+    <a class="{% if selected_status == 'all' %}active{% endif %}" href="{% url 'my_courses' %}">All Courses</a>
+    <a class="{% if selected_status == 'active' %}active{% endif %}" href="{% url 'my_courses' %}?status=active">In Progress</a>
+    <a class="{% if selected_status == 'completed' %}active{% endif %}" href="{% url 'my_courses' %}?status=completed">Completed</a>
+</nav>
+{% if enrollments %}<div class="enrollment-grid">{% for enrollment in enrollments %}{% include "learning/components/enrollment_card.html" with enrollment=enrollment %}{% endfor %}</div>
+{% else %}<section class="learning-empty"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><h2>{% if selected_status == 'completed' %}No completed courses yet{% elif selected_status == 'active' %}No courses in progress{% else %}You have not enrolled in a course{% endif %}</h2><p>Published courses you join will appear here with progress calculated from their lessons.</p><a href="{% url 'courses' %}" class="dashboard-primary-link"><i class="bi bi-search" aria-hidden="true"></i> Explore courses</a></section>{% endif %}
+{% endblock %}

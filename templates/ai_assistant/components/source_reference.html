@@ -1,0 +1,13 @@
+<section class="ai-sources" aria-label="Retrieved source passages">
+    <h3><i class="bi bi-journal-bookmark"></i> Retrieved material passages</h3>
+    <p class="ai-source-disclaimer">These passages were supplied as context for the answer; their presence does not independently verify every claim.</p>
+    <ul>
+        {% for source in sources %}
+        <li>
+            <a href="{% url 'materials:detail' source.study_material_id %}">{{ source.study_material.title }}</a>
+            <span>Page {{ source.page_number }}</span>
+            <blockquote>{{ source.excerpt }}</blockquote>
+        </li>
+        {% endfor %}
+    </ul>
+</section>

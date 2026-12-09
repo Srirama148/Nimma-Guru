@@ -1,0 +1,43 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}Certificate Management | Nimma Guru{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">Platform administration</p><h2>Certificate Management</h2><p>Search, verify, and retain a history of issued and revoked certificate records.</p></div>
+</section>
+<section class="dashboard-stats-grid" aria-label="Certificate summary">
+    {% for stat in stats %}{% include "dashboard/components/stat_card.html" with stat=stat %}{% endfor %}
+</section>
+<section class="dashboard-section dashboard-section-spaced">
+    <form method="get" class="row g-2 align-items-end mb-4">
+        <div class="col-md-3"><label class="form-label" for="certificate-search">Student or certificate ID</label><input id="certificate-search" class="form-control" type="search" name="q" value="{{ search }}"></div>
+        <div class="col-md-3"><label class="form-label" for="certificate-course">Course</label><select id="certificate-course" class="form-select" name="course"><option value="">All courses</option>{% for course in courses %}<option value="{{ course.pk }}" {% if course_filter == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.title }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><label class="form-label" for="certificate-type">Type</label><select id="certificate-type" class="form-select" name="type"><option value="">All</option>{% for value, label in certificate_types %}<option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><label class="form-label" for="certificate-status">Status</label><select id="certificate-status" class="form-select" name="status"><option value="">All</option>{% for value, label in certificate_statuses %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><button class="dashboard-primary-link" type="submit"><i class="bi bi-funnel"></i> Filter</button></div>
+    </form>
+
+    {% if certificates %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table"><thead><tr><th>Student</th><th>Achievement</th><th>Type</th><th>ID</th><th>Issue date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{% for certificate in certificates %}
+            <tr>
+                <td>{{ certificate.student_name }}</td><td>{{ certificate.achievement_name }}</td><td>{{ certificate.get_certificate_type_display }}</td><td>{{ certificate.certificate_id }}</td><td>{{ certificate.issue_date|date:"M j, Y" }}</td><td>{{ certificate.get_status_display }}</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'certificates:pdf' certificate.certificate_id %}">View PDF</a>
+                    {% if certificate.status != "revoked" %}
+                    <form method="post" action="{% url 'certificates:revoke' certificate.certificate_id %}" class="d-inline-flex gap-1">
+                        {% csrf_token %}<input class="form-control form-control-sm" name="reason" required aria-label="Revocation reason" placeholder="Reason" maxlength="2000">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Revoke</button>
+                    </form>
+                    {% else %}<small title="{{ certificate.revocation_reason }}">Revoked: {{ certificate.revocation_reason|truncatechars:50 }}</small>{% endif %}
+                </td>
+            </tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-award" heading="No matching certificates" message="Issued certificates will appear here and can be filtered by student, course, type, or status." %}
+    {% endif %}
+</section>
+{% endblock %}

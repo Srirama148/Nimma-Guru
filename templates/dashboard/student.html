@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | Nimma Guru{% endblock %}
+{% block content %}
+<main class="dashboard-page section-space"><div class="container"><p class="section-kicker">Student space</p><h1>Welcome, {{ request.user.first_name|default:request.user.username }}.</h1><p class="dashboard-intro">Your account is ready. Course and learning tools will appear here in a future phase.</p><div class="dashboard-placeholder"><i class="bi bi-compass"></i><h2>Your learning journey starts here</h2><p>Phase 3 provides secure account access. Courses, materials and progress tools are not connected yet.</p><a class="btn btn-primary-action" href="{% url 'profile' %}">View profile <i class="bi bi-arrow-right"></i></a></div></div></main>
+{% endblock %}

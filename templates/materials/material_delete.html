@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Delete Material | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/materials.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}<main class="materials-page"><section class="container material-delete-wrap"><div class="material-delete-panel"><span class="material-type-icon is-pdf"><i class="bi bi-trash" aria-hidden="true"></i></span><p class="materials-kicker">Confirm removal</p><h1>Delete “{{ material.title }}”?</h1><p>This will remove the material record and its unshared private file. This action cannot be undone.</p><form method="post">{% csrf_token %}<button class="materials-button materials-button-danger" type="submit"><i class="bi bi-trash" aria-hidden="true"></i> Delete material</button><a class="materials-button materials-button-light" href="{% url 'materials:detail' material.pk %}">Keep material</a></form></div></section></main>{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "dashboard/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Student Dashboard | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/learning.css' %}" rel="stylesheet">{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">Your learning space</p><h2>Welcome back, {{ request.user.first_name|default:request.user.username }}!</h2><p>Pick up where you left off or explore what’s available to you.</p></div>
+    <a class="dashboard-primary-link" href="{% url 'courses' %}"><i class="bi bi-compass" aria-hidden="true"></i> Browse courses</a>
+</section>
+
+<section class="dashboard-stats-grid" aria-label="Learning overview">
+    {% for stat in stats %}{% include "dashboard/components/stat_card.html" with stat=stat %}{% endfor %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Your achievements</p><h2>My Certificates</h2></div><a href="{% url 'certificates:student_list' %}" class="dashboard-text-link">View all certificates <i class="bi bi-arrow-right"></i></a></div>
+    {% if certificates %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table"><thead><tr><th>Certificate</th><th>Achievement</th><th>ID</th><th>Issued</th><th>Status</th><th></th></tr></thead>
+            <tbody>{% for certificate in certificates %}<tr>
+                <td>{{ certificate.get_certificate_type_display }}</td><td>{{ certificate.achievement_name }}</td><td>{{ certificate.certificate_id }}</td><td>{{ certificate.issue_date|date:"M j, Y" }}</td>
+                <td>{% if certificate.is_valid %}Valid{% else %}Revoked{% endif %}</td>
+                <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'certificates:detail' certificate.certificate_id %}">View</a> <a class="btn btn-sm btn-primary" href="{% url 'certificates:pdf' certificate.certificate_id %}?download=1">Download PDF</a></td>
+            </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-award" heading="No certificates yet" message="Finish all published course lessons or pass an eligible formal examination to earn your first certificate." action_url="/certificates/" action_label="My Certificates" %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Start learning</p><h2>Explore Available Courses</h2></div><a href="{% url 'courses' %}" class="dashboard-text-link">Browse all courses <i class="bi bi-arrow-right"></i></a></div>
+    {% if explore_courses %}<div class="table-responsive dashboard-table-wrap"><table class="table dashboard-table"><thead><tr><th>Course</th><th>Teacher</th><th>Subject</th><th></th></tr></thead><tbody>{% for course in explore_courses %}<tr><td>{{ course.title }}</td><td>{{ course.teacher.get_full_name|default:course.teacher.username }}</td><td>{{ course.subject.name }}</td><td><a href="{% url 'courses:detail' course.slug %}" class="dashboard-text-link">View Course <i class="bi bi-arrow-up-right"></i></a></td></tr>{% endfor %}</tbody></table></div>{% else %}{% include "dashboard/components/empty_state.html" with icon="bi-collection" heading="No published courses yet" message="Published courses will appear here when they become available." action_url="/courses/" action_label="Browse courses" %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Recently shared</p><h2>Study Materials</h2></div><a href="{% url 'materials:list' %}" class="dashboard-text-link">Browse all materials <i class="bi bi-arrow-right"></i></a></div>
+    {% if recent_materials %}<div class="dashboard-action-list">{% for material in recent_materials %}<a href="{% url 'materials:detail' material.pk %}"><i class="bi {% if material.material_type == 'pdf' %}bi-file-earmark-pdf{% else %}bi-play-btn{% endif %}"></i> {{ material.title }} <small>{{ material.subject.name }} · {{ material.get_material_type_display }}</small></a>{% endfor %}</div>{% else %}{% include "dashboard/components/empty_state.html" with icon="bi-journal-x" heading="No published materials yet" message="New PDF notes and video lessons will appear here when teachers publish them." action_url="/materials/" action_label="Browse materials" %}{% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Keep learning</p><h2>My Learning</h2></div><a href="{% url 'my_courses' %}" class="dashboard-text-link">View all courses <i class="bi bi-arrow-right"></i></a></div>
+    {% if courses %}
+    <div class="enrollment-grid">{% for enrollment in courses %}{% include "learning/components/enrollment_card.html" with enrollment=enrollment %}{% endfor %}</div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-collection" heading="No courses enrolled yet" message="Enroll in a published course to start tracking lesson progress." action_url="/courses/" action_label="Browse courses" %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Assessment center</p><h2>My Examinations</h2></div></div>
+    {% if my_examinations.available or my_examinations.upcoming or my_examinations.completed %}
+        <div class="row g-4">
+            {% if my_examinations.available %}
+                <div class="col-lg-4">
+                    <div class="dashboard-subsection-block">
+                        <h3>Available</h3>
+                        {% for item in my_examinations.available %}
+                            <div class="exam-dashboard-card mb-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <strong>{{ item.exam.title }}</strong>
+                                        <div class="small text-muted">{{ item.exam.course.title }}</div>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success">{{ item.assignment_status }}</span>
+                                </div>
+                                <div class="small text-muted mb-2">{{ item.exam.subject.name }} · {{ item.exam.total_marks }} marks · {{ item.exam.duration_minutes }} mins</div>
+                                <div class="small text-muted mb-2">Passing: {{ item.exam.passing_percentage }}% · Attempt: {{ item.attempt_status }}</div>
+                                {% if item.action_label == 'Start Exam' %}
+                                    <a href="{{ item.action_url }}" class="btn btn-primary btn-sm">Start Exam</a>
+                                {% elif item.action_label == 'Continue Exam' %}
+                                    <a href="{{ item.action_url }}" class="btn btn-primary btn-sm">Continue Exam</a>
+                                {% elif item.action_label == 'View Result' %}
+                                    <a href="{{ item.action_url }}" class="btn btn-outline-primary btn-sm">View Result</a>
+                                {% else %}
+                                    <span class="text-muted small">Completed</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if my_examinations.upcoming %}
+                <div class="col-lg-4">
+                    <div class="dashboard-subsection-block">
+                        <h3>Upcoming</h3>
+                        {% for item in my_examinations.upcoming %}
+                            <div class="exam-dashboard-card mb-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <strong>{{ item.exam.title }}</strong>
+                                        <div class="small text-muted">{{ item.exam.course.title }}</div>
+                                    </div>
+                                    <span class="badge bg-warning-subtle text-warning">{{ item.assignment_status }}</span>
+                                </div>
+                                <div class="small text-muted mb-2">{{ item.exam.subject.name }} · {{ item.exam.total_marks }} marks · {{ item.exam.duration_minutes }} mins</div>
+                                <div class="small text-muted mb-2">Passing: {{ item.exam.passing_percentage }}% · Attempt: {{ item.attempt_status }}</div>
+                                <span class="small text-muted">Starts {{ item.exam.start_time|date:"M j, Y g:i A" }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if my_examinations.completed %}
+                <div class="col-lg-4">
+                    <div class="dashboard-subsection-block">
+                        <h3>Completed</h3>
+                        {% for item in my_examinations.completed %}
+                            <div class="exam-dashboard-card mb-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <strong>{{ item.exam.title }}</strong>
+                                        <div class="small text-muted">{{ item.exam.course.title }}</div>
+                                    </div>
+                                    <span class="badge bg-secondary-subtle text-secondary">{{ item.assignment_status }}</span>
+                                </div>
+                                <div class="small text-muted mb-2">{{ item.exam.subject.name }} · {{ item.exam.total_marks }} marks · {{ item.exam.duration_minutes }} mins</div>
+                                <div class="small text-muted mb-2">Passing: {{ item.exam.passing_percentage }}% · Attempt: {{ item.attempt_status }}</div>
+                                {% if item.action_label == 'View Result' %}
+                                    <a href="{{ item.action_url }}" class="btn btn-outline-primary btn-sm">View Result</a>
+                                {% elif item.action_label == 'Continue Exam' %}
+                                    <a href="{{ item.action_url }}" class="btn btn-primary btn-sm">Continue Exam</a>
+                                {% elif item.action_label == 'Start Exam' %}
+                                    <a href="{{ item.action_url }}" class="btn btn-primary btn-sm">Start Exam</a>
+                                {% else %}
+                                    <span class="text-muted small">Completed</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        {% include "dashboard/components/empty_state.html" with icon="bi-journal-check" heading="No examinations assigned yet" message="Published and assigned examinations will appear here when your teacher adds them." %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">Study with support</p><h2>Nimma Guru AI Assistant</h2></div>
+        <a href="{% url 'ai_assistant:chat' %}" class="dashboard-text-link">Ask AI <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <p>Ask course-focused questions and get explanations grounded in published PDF study materials.</p>
+    <div class="dashboard-shortcut-grid">
+        <a href="{% url 'ai_assistant:new' %}" class="dashboard-shortcut"><i class="bi bi-plus-circle"></i><span>Start a new chat</span><i class="bi bi-arrow-up-right"></i></a>
+        {% for enrollment in courses %}
+        <a href="{% url 'ai_assistant:new' %}?course_id={{ enrollment.course_id }}" class="dashboard-shortcut"><i class="bi bi-file-earmark-pdf"></i><span>Ask about {{ enrollment.course.title }}</span><i class="bi bi-arrow-up-right"></i></a>
+        {% endfor %}
+    </div>
+    {% if recent_conversations %}
+    <div class="dashboard-action-list mt-3">
+        {% for conversation in recent_conversations %}
+        <a href="{% url 'ai_assistant:conversation' conversation.pk %}"><i class="bi bi-chat-left-text"></i> {{ conversation.title }} <small>{{ conversation.updated_at|date:"M j, Y · g:i A" }}</small></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="dashboard-shortcut-grid mt-3">
+        <a href="{% url 'ai_notes:notes' %}" class="dashboard-shortcut"><i class="bi bi-journal-richtext"></i><span>AI NOTES GENERATOR</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'ai_quiz:generator' %}" class="dashboard-shortcut"><i class="bi bi-patch-question"></i><span>AI QUIZ GENERATOR</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'ai_quiz:history' %}" class="dashboard-shortcut"><i class="bi bi-clock-history"></i><span>MY QUIZ HISTORY</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'question_papers:upload' %}" class="dashboard-shortcut"><i class="bi bi-file-earmark-pdf"></i><span>AI QUESTION PAPER ANSWERING</span><small>{{ question_paper_count }} saved paper(s)</small></a>
+        <a href="{% url 'question_papers:history' %}" class="dashboard-shortcut"><i class="bi bi-folder2-open"></i><span>My Question Papers</span><i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    {% if recent_generated_notes %}
+    <div class="dashboard-action-list mt-3">
+        {% for note in recent_generated_notes %}
+        <a href="{% url 'ai_notes:notes_detail' note.pk %}"><i class="bi bi-journal-text"></i> {{ note.title }} <small>{{ note.created_at|date:"M j, Y · g:i A" }}</small></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if recent_quiz_attempts %}
+    <div class="dashboard-action-list mt-3">
+        {% for attempt in recent_quiz_attempts %}
+        <a href="{% url 'ai_quiz:result' attempt.pk %}"><i class="bi bi-patch-check"></i> {{ attempt.quiz.title }} <small>{{ attempt.score }}/{{ attempt.total_questions }} · {{ attempt.percentage }}% · {{ attempt.submitted_at|date:"M j, Y" }}</small></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if recent_question_answers %}
+    <div class="dashboard-action-list mt-3">
+        {% for answer in recent_question_answers %}
+        <a href="{% url 'question_papers:answers' answer.question.question_paper_id %}"><i class="bi bi-patch-question"></i> {{ answer.question.question_paper.title }} · Q{{ answer.question.question_number }} <small>{{ answer.get_answer_type_display }} · {{ answer.created_at|date:"M j, Y" }}</small></a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<div class="dashboard-content-grid">
+    <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Your learning activity</p><h2>Learning Progress</h2></div></div>
+        {% if progress %}<div class="dashboard-chart-wrap"><canvas data-chart="student-progress" aria-label="Progress percentage by course" role="img"></canvas></div>{{ progress|json_script:"student-progress-data" }}
+        {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-graph-up" heading="No course progress yet" message="Progress appears after you enroll in courses with published lessons." %}{% endif %}
+        {% if lesson_progress %}<div class="dashboard-chart-wrap mt-3"><canvas data-chart="student-lessons" aria-label="Completed and remaining lessons" role="img"></canvas></div>{{ lesson_progress|json_script:"student-lesson-data" }}{% endif %}
+    </section>
+    <section class="dashboard-section">
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Latest updates</p><h2>Recent Activities</h2></div></div>
+        {% if activities %}<ul class="activity-list">{% for activity in activities %}<li><span class="activity-dot"></span><div><strong>{{ activity.title }}</strong><small>{{ activity.created_at|date:"M j, Y · g:i A" }}</small></div></li>{% endfor %}</ul>
+        {% else %}{% include "dashboard/components/empty_state.html" with icon="bi-clock-history" heading="No recent activity" message="Enrollments, lesson completions and quiz attempts will appear here when those features are available." %}{% endif %}
+    </section>
+</div>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Shortcuts</p><h2>Quick Access</h2></div></div>
+    <div class="dashboard-shortcut-grid">
+        <a href="{% url 'courses' %}" class="dashboard-shortcut"><i class="bi bi-collection"></i><span>Browse Courses</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'materials:list' %}?type=pdf" class="dashboard-shortcut"><i class="bi bi-file-earmark-pdf"></i><span>Browse PDF Notes</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'materials:list' %}?type=video" class="dashboard-shortcut"><i class="bi bi-camera-video"></i><span>Watch Video Lectures</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'ai_assistant:new' %}" class="dashboard-shortcut"><i class="bi bi-chat-dots"></i><span>AI Chat</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'ai_notes:notes' %}" class="dashboard-shortcut"><i class="bi bi-journal-richtext"></i><span>AI NOTES GENERATOR</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'ai_quiz:generator' %}" class="dashboard-shortcut"><i class="bi bi-patch-question"></i><span>Generate AI Quiz</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'ai_quiz:history' %}" class="dashboard-shortcut"><i class="bi bi-clock-history"></i><span>My Quiz History</span><i class="bi bi-arrow-up-right"></i></a>
+        <a href="{% url 'question_papers:upload' %}" class="dashboard-shortcut"><i class="bi bi-file-earmark-check"></i><span>Upload Question Paper</span><i class="bi bi-arrow-up-right"></i></a>
+        <span class="dashboard-shortcut shortcut-disabled"><i class="bi bi-award"></i><span>My Results</span><small>Coming soon</small></span>
+        <a href="{% url 'certificates:student_list' %}" class="dashboard-shortcut"><i class="bi bi-patch-check"></i><span>Certificates</span><small>View and download your certificates</small><i class="bi bi-arrow-up-right"></i></a>
+    </div>
+</section>
+{% endblock %}

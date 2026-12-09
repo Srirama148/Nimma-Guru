@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}AI Status | Nimma Guru{% endblock %}
+{% block content %}
+<main class="container py-5" style="max-width: 820px">
+    <p class="text-success fw-bold text-uppercase small">Administrator tools</p>
+    <h1 class="h2 mb-2">AI provider status</h1>
+    <p class="text-secondary">Provider credentials are never displayed. Run a diagnostic to check connectivity and response generation.</p>
+    <section class="card shadow-sm my-4">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-5">Selected provider</dt><dd class="col-sm-7">{{ selected_provider }}</dd>
+                <dt class="col-sm-5">Configured model</dt><dd class="col-sm-7">{{ configured_model|default:"Not configured" }}</dd>
+                <dt class="col-sm-5">Configuration status</dt><dd class="col-sm-7">{% if configuration_ok %}<span class="text-success">Ready</span>{% else %}<span class="text-danger">Needs attention</span>{% endif %}</dd>
+                <dt class="col-sm-5">Connection status</dt><dd class="col-sm-7">{{ connection_status }}</dd>
+                <dt class="col-sm-5">Last diagnostic</dt><dd class="col-sm-7">{% if last_result %}{{ last_result.status }} — {{ last_result.message }}{% if last_result.checked_at %}<small class="d-block text-secondary">{{ last_result.checked_at|date:"M j, Y · g:i A" }}</small>{% endif %}{% else %}Not run yet{% endif %}</dd>
+            </dl>
+            {% if configuration_error %}<div class="alert alert-warning mt-3 mb-0" role="alert">{{ configuration_error }}</div>{% endif %}
+        </div>
+    </section>
+    <form method="post" action="{% url 'ai_status' %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit"><i class="bi bi-activity"></i> Run provider diagnostic</button>
+    </form>
+    <p class="form-text mt-3">This sends a short connectivity test to the selected provider. No fallback provider is used.</p>
+</main>
+{% endblock %}

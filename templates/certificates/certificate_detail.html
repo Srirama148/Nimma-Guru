@@ -1,0 +1,23 @@
+{% extends "dashboard/dashboard_base.html" %}
+
+{% block title %}{{ certificate.title }} | Nimma Guru{% endblock %}
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div><p class="dashboard-eyebrow">{{ certificate.get_certificate_type_display }}</p><h2>{{ certificate.title }}</h2><p>{{ certificate.achievement_name }}</p></div>
+    <a class="dashboard-primary-link" href="{% url 'certificates:pdf' certificate.certificate_id %}?download=1"><i class="bi bi-download"></i> Download PDF</a>
+</section>
+<section class="dashboard-section dashboard-section-spaced">
+    <dl class="row">
+        <dt class="col-sm-3">Certificate ID</dt><dd class="col-sm-9">{{ certificate.certificate_id }}</dd>
+        <dt class="col-sm-3">Issued to</dt><dd class="col-sm-9">{{ certificate.student_name }}</dd>
+        <dt class="col-sm-3">Achievement</dt><dd class="col-sm-9">{{ certificate.achievement_name }}</dd>
+        {% if certificate.course_id %}<dt class="col-sm-3">Course</dt><dd class="col-sm-9">{{ certificate.course.title }}</dd>{% endif %}
+        <dt class="col-sm-3">Issue date</dt><dd class="col-sm-9">{{ certificate.issue_date|date:"F j, Y" }}</dd>
+        <dt class="col-sm-3">Verification</dt><dd class="col-sm-9">{% if certificate.is_valid %}Valid{% else %}Revoked{% endif %}</dd>
+        {% if certificate.certificate_type == "exam_achievement" %}
+        <dt class="col-sm-3">Result</dt><dd class="col-sm-9">{{ certificate.marks_obtained }} / {{ certificate.total_marks }} ({{ certificate.percentage }}%)</dd>
+        {% endif %}
+    </dl>
+    <a class="btn btn-outline-secondary" href="{% url 'certificates:student_list' %}">Back to My Certificates</a>
+</section>
+{% endblock %}

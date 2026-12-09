@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Review Questions | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/question_paper.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="container question-paper-page">
+  <header class="qp-heading"><p class="qp-eyebrow">QUESTION REVIEW</p><h1>{{ paper.title }}</h1><p>{{ paper.course.title }} · {{ paper.subject.name }} · Check the extracted text and make corrections before generating answers.</p></header>
+  {% if not questions %}<div class="alert alert-info">No numbered questions were detected. Add questions manually below.</div>{% endif %}
+  <div class="qp-question-list">
+    {% for question in questions %}
+    <section class="qp-card qp-question">
+      <div class="qp-meta"><strong>Page {{ question.page_number }}</strong>{% if question.marks %}<span>{{ question.marks }} marks</span>{% endif %}</div>
+      <form method="post" data-question-paper-form>
+        {% csrf_token %}<input type="hidden" name="action" value="edit"><input type="hidden" name="question_id" value="{{ question.pk }}">
+        <div class="row g-3">
+          <div class="col-sm-3"><label class="form-label">Question number</label><input class="form-control" name="question_number" value="{{ question.question_number }}" maxlength="30" required></div>
+          <div class="col-sm-3"><label class="form-label">Marks</label><input class="form-control" name="marks" type="number" min="0" max="999" value="{{ question.marks|default_if_none:'' }}"></div>
+          <div class="col-12"><label class="form-label">Question</label><textarea class="form-control" name="question_text" rows="3" maxlength="8000" required>{{ question.question_text }}</textarea></div>
+        </div>
+        <div class="qp-actions"><button class="btn btn-outline-primary btn-sm">Save correction</button></div>
+      </form>
+      <form method="post" class="qp-inline-form" data-confirm="Remove this question?">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="question_id" value="{{ question.pk }}"><button class="btn btn-outline-danger btn-sm">Delete question</button></form>
+    </section>
+    {% endfor %}
+  </div>
+  <section class="qp-card mt-4">
+    <h2 class="h5">Add a question manually</h2>
+    <form method="post" data-question-paper-form>{% csrf_token %}<input type="hidden" name="action" value="add">
+      <div class="row g-3"><div class="col-sm-3"><label class="form-label">Question number</label><input class="form-control" name="question_number" maxlength="30" required placeholder="e.g. 4(a)"></div><div class="col-sm-3"><label class="form-label">Marks (optional)</label><input class="form-control" name="marks" type="number" min="0" max="999"></div><div class="col-12"><label class="form-label">Question</label><textarea class="form-control" name="question_text" rows="3" maxlength="8000" required></textarea></div></div>
+      <button class="btn btn-outline-primary mt-3">Add question</button>
+    </form>
+  </section>
+  <form method="post" action="{% url 'question_papers:generate' paper.pk %}" class="qp-card qp-generate-form" data-question-paper-form>{% csrf_token %}
+    <label class="form-label" for="answer-type">Answer length</label><select class="form-select" id="answer-type" name="answer_type">{% for value,label in answer_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <p class="form-text">Answers are grounded in published PDF materials for this enrolled course. Each question is processed independently.</p>
+    <button class="btn btn-primary" {% if not questions %}disabled{% endif %}>Generate answers</button><span class="qp-submit-status" aria-live="polite"></span>
+  </form>
+  <a class="qp-back-link" href="{% url 'question_papers:history' %}">Back to my question papers</a>
+</main>
+{% endblock %}
+{% block extra_js %}{{ block.super }}<script src="{% static 'js/question_paper.js' %}" defer></script>{% endblock %}

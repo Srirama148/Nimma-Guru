@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}My Generated Notes | Nimma Guru{% endblock %}
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div><p class="text-success fw-semibold mb-1">Your study library</p><h1 class="h2 mb-0">My Generated Notes</h1></div>
+        <a href="{% url 'ai_notes:notes' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Generate notes</a>
+    </div>
+    {% if page_obj.object_list %}
+    <div class="list-group shadow-sm">
+        {% for note in page_obj %}
+        <div class="list-group-item p-3 d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <a href="{% url 'ai_notes:notes_detail' note.pk %}" class="text-decoration-none flex-grow-1">
+                <strong class="d-block text-dark">{{ note.title }}</strong>
+                <span class="small text-muted">{{ note.get_note_type_display }} · {{ note.study_material.title }} · {{ note.created_at|date:"M j, Y · g:i A" }}</span>
+            </a>
+            <form method="post" action="{% url 'ai_notes:notes_delete' note.pk %}" onsubmit="return confirm('Delete these generated notes?');">
+                {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ note.title }}">Delete</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}<div class="alert alert-light border">You have not generated any notes yet.</div>{% endif %}
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4" aria-label="Notes history pages"><ul class="pagination">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
+</main>
+{% endblock %}

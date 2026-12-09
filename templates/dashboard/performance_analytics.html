@@ -1,0 +1,149 @@
+{% extends "dashboard/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}{{ dashboard_title }} | Nimma Guru{% endblock %}
+{% block extra_head %}{{ block.super }}<link href="{% static 'css/learning.css' %}" rel="stylesheet">{% endblock %}
+
+{% block dashboard_content %}
+<section class="dashboard-welcome">
+    <div>
+        <p class="dashboard-eyebrow">Performance analytics</p>
+        <h2>{{ dashboard_title }}</h2>
+        <p>Track progress using your actual course, quiz, and examination data.</p>
+    </div>
+    <div class="dashboard-button-row">
+        {% if dashboard_role == "student" %}
+            <a class="dashboard-primary-link" href="{% url 'student_analytics_export' %}"><i class="bi bi-download"></i> Export CSV</a>
+        {% elif dashboard_role == "teacher" %}
+            <a class="dashboard-primary-link" href="{% url 'teacher_analytics_export' %}"><i class="bi bi-download"></i> Export CSV</a>
+        {% elif dashboard_role == "admin" %}
+            <a class="dashboard-primary-link" href="{% url 'admin_analytics_export' %}"><i class="bi bi-download"></i> Export CSV</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="dashboard-stats-grid" aria-label="Analytics summary">
+    {% for stat in stats %}{% include "dashboard/components/stat_card.html" with stat=stat %}{% endfor %}
+</section>
+
+{% if chart_panels %}
+<div class="dashboard-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.25rem; margin-top:1.5rem;">
+    {% for panel in chart_panels %}
+    <section class="dashboard-section" style="padding:1rem;">
+        <div class="dashboard-section-heading">
+            <div><p class="dashboard-eyebrow">Trend</p><h3>{{ panel.title }}</h3></div>
+        </div>
+        <div class="dashboard-chart-wrap" style="height:280px;">
+            <canvas data-chart="{{ panel.id }}" data-type="{{ panel.type }}" data-data-id="{{ panel.data_id }}" aria-label="{{ panel.title }}" role="img"></canvas>
+        </div>
+        {{ panel.data|json_script:panel.data_id }}
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if dashboard_role == "student" %}
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">Learning log</p><h2>Recent activity</h2></div>
+    </div>
+    {% if recent_activity %}
+    <div class="dashboard-action-list">
+        {% for item in recent_activity %}
+        <a href="#"><i class="bi bi-activity"></i> {{ item.type }} · {{ item.title }} <small>{{ item.date|date:"M j, Y" }} · {{ item.value }}</small></a>
+        {% endfor %}
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-activity" heading="No learning activity yet" message="AI quizzes and examination attempts will appear here after you begin using the platform." %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">History</p><h2>AI quiz history</h2></div>
+    </div>
+    {% if quiz_history %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table">
+            <thead><tr><th>Quiz</th><th>Date</th><th>Score</th><th>Percentage</th><th>Attempts</th></tr></thead>
+            <tbody>
+                {% for item in quiz_history %}
+                <tr>
+                    <td>{{ item.quiz__title }}</td>
+                    <td>{{ item.submitted_at|date:"M j, Y" }}</td>
+                    <td>{{ item.score }}</td>
+                    <td>{{ item.percentage }}%</td>
+                    <td>{{ item.total_questions }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-patch-question" heading="No quiz records yet" message="Your AI quiz attempts and scores will appear here once you get started." %}
+    {% endif %}
+</section>
+
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">Assessment</p><h2>Formal examination history</h2></div>
+    </div>
+    {% if exam_history %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table">
+            <thead><tr><th>Examination</th><th>Course</th><th>Date</th><th>Marks</th><th>Percentage</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for item in exam_history %}
+                <tr>
+                    <td>{{ item.examination__title }}</td>
+                    <td>{{ item.examination__course__title }}</td>
+                    <td>{{ item.submitted_at|date:"M j, Y" }}</td>
+                    <td>{{ item.score }} / {{ item.examination__total_marks }}</td>
+                    <td>{{ item.percentage }}%</td>
+                    <td>{% if item.passed %}Passed{% else %}Failed{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-pencil-square" heading="No examinations attempted yet" message="Your formal examination results will appear here after submission." %}
+    {% endif %}
+</section>
+{% elif dashboard_role == "teacher" %}
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">Students</p><h2>Student performance report</h2></div>
+    </div>
+    {% if student_report %}
+    <div class="table-responsive dashboard-table-wrap">
+        <table class="table dashboard-table">
+            <thead><tr><th>Student</th><th>Course</th><th>Completion</th><th>AI Quiz Avg</th><th>Formal Exam Avg</th><th>Overall</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for row in student_report %}
+                <tr>
+                    <td>{{ row.student }}</td>
+                    <td>{{ row.course }}</td>
+                    <td>{{ row.completion }}%</td>
+                    <td>{{ row.ai_quiz_average }}%</td>
+                    <td>{{ row.formal_exam_average }}%</td>
+                    <td>{{ row.overall }}%</td>
+                    <td>{{ row.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    {% include "dashboard/components/empty_state.html" with icon="bi-people" heading="No student performance data yet" message="Student reports appear once learners join and complete activity in your courses." %}
+    {% endif %}
+</section>
+{% elif dashboard_role == "admin" %}
+<section class="dashboard-section dashboard-section-spaced">
+    <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">Platform</p><h2>Overview</h2></div>
+    </div>
+    <p>Platform analytics update from the live database and respect admin-only access rules.</p>
+</section>
+{% endif %}
+{% endblock %}

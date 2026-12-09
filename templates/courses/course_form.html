@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ page_title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/courses.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}
+<main class="course-page"><header class="course-hero"><div class="container"><p class="course-eyebrow">Teacher workspace</p><h1>{{ page_title }}</h1><p>Course department and semester follow the subject record you select.</p></div></header>
+    <section class="container course-shell course-form-layout"><form class="course-form" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}<div class="course-form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+            {{ field }}
+            {% if field.name == "subject" %}<div class="row g-3 mt-1"><div class="col-sm-7"><label for="subject-department">Department</label><input id="subject-department" class="form-control course-readonly" readonly aria-readonly="true" value="{% if course %}{{ course.subject.department }}{% endif %}"></div><div class="col-sm-5"><label for="subject-semester">Semester</label><input id="subject-semester" class="form-control course-readonly" readonly aria-readonly="true" value="{% if course %}{{ course.subject.semester }}{% endif %}"></div></div>{% endif %}
+            {% if field.help_text %}<small class="form-text">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<ul class="course-form-errors">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>{% endfor %}
+        {{ subject_metadata|json_script:"course-subject-metadata" }}
+        <div class="course-form-actions"><button class="course-button" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> {{ submit_label }}</button><a class="course-button course-button-secondary" href="{% url 'courses:teacher_courses' %}">Cancel</a></div>
+    </form></section>
+</main>
+{% endblock %}
+{% block extra_js %}<script>
+    const subjectField = document.querySelector("[data-subject-select]");
+    const subjectMetadata = JSON.parse(document.getElementById("course-subject-metadata").textContent);
+    const departmentField = document.getElementById("subject-department");
+    const semesterField = document.getElementById("subject-semester");
+    function updateSubjectDetails() {
+        const subject = subjectMetadata.find((item) => String(item.pk) === subjectField.value);
+        departmentField.value = subject ? subject.department : "";
+        semesterField.value = subject ? subject.semester : "";
+    }
+    subjectField.addEventListener("change", updateSubjectDetails);
+    updateSubjectDetails();
+</script>{% endblock %}

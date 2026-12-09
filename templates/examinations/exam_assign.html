@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Assign Students | {{ exam.title }}{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold mb-1">Examination Access</p>
+            <h1 class="mb-0">Assign Students</h1>
+        </div>
+        <a href="{% url 'examinations:manage_questions' exam.pk %}" class="btn btn-outline-primary">Back to Exam</a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <strong>{{ exam.title }}</strong>
+                    <div class="small text-muted">{{ exam.course.title }} � {{ exam.subject.name }}</div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.querySelectorAll('input[name=\'student_ids\']').forEach(cb => cb.checked = true)">Select All</button>
+                    <button type="submit" class="btn btn-primary">Assign Selected</button>
+                </div>
+            </div>
+        </div>
+
+        {% if eligible_rows or assigned_rows %}
+            {% if eligible_rows %}
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-3">
+                        <h2 class="h5 mb-3">Eligible students</h2>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" id="select-all-checkbox" onchange="document.querySelectorAll('input[name=\'student_ids\']').forEach(cb => cb.checked = this.checked)"></th>
+                                        <th>Student</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Assignment Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in eligible_rows %}
+                                        {% with student=row.student assignment=row.assignment %}
+                                        <tr>
+                                            <td><input type="checkbox" name="student_ids" value="{{ student.pk }}"></td>
+                                            <td>{{ student.get_full_name|default:student.username }}</td>
+                                            <td>{{ student.email }}</td>
+                                            <td><span class="badge bg-light text-dark">Not assigned</span></td>
+                                            <td>—</td>
+                                        </tr>
+                                        {% endwith %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">No eligible students are currently enrolled in this course.</div>
+            {% endif %}
+
+            {% if assigned_rows %}
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-3">
+                        <h2 class="h5 mb-3">Already assigned</h2>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Assignment Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in assigned_rows %}
+                                        {% with student=row.student assignment=row.assignment %}
+                                        <tr>
+                                            <td>{{ student.get_full_name|default:student.username }}</td>
+                                            <td>{{ student.email }}</td>
+                                            <td><span class="badge bg-success-subtle text-success">{{ assignment.get_status_display }}</span></td>
+                                            <td>{{ assignment.assignment_date|date:"M d, Y H:i" }}</td>
+                                        </tr>
+                                        {% endwith %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">No eligible students are enrolled in this course.</div>
+        {% endif %}
+    </form>
+</section>
+{% endblock %}

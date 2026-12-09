@@ -1,0 +1,210 @@
+@media (max-width: 1199.98px) {
+    .navbar-collapse { padding: 8px 0 14px; }
+    .nav-links { align-items: stretch !important; }
+    .nav-links .nav-link { padding: 9px 3px; }
+    .nav-auth-link { margin: 6px 0 0; }
+    .nav-register { margin: 5px 0 0; }
+}
+
+@media (max-width: 991.98px) {
+    .hero-layout { min-height: 0; grid-template-columns: 1.05fr .95fr; gap: 30px; padding-top: 54px; padding-bottom: 54px; }
+    .hero-copy h1 { font-size: 44px; }
+    .hero-copy h2 { font-size: 19px; }
+    .hero-art { padding: 20px 17px 24px 20px; }
+    .art-label { padding: 9px 10px; font-size: 10px; }
+    .art-icon { width: 28px; height: 28px; }
+    .section-space { padding: 68px 0; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .course-grid, .course-grid-page { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ai-layout, .benefits-layout { grid-template-columns: 1fr; gap: 35px; }
+    .ai-copy > p:not(.section-kicker) { max-width: 650px; }
+    .about-layout { gap: 35px; }
+    .contact-layout { gap: 35px; }
+    .footer-main { grid-template-columns: 1.2fr 1fr 1fr; gap: 30px; }
+    .footer-contact { grid-column: 2 / 4; }
+}
+
+@media (max-width: 767.98px) {
+    .site-nav, .nav-inner { min-height: 68px; }
+    .hero-layout { grid-template-columns: 1fr; gap: 35px; padding-top: 50px; padding-bottom: 44px; }
+    .hero-copy h1 { font-size: 47px; }
+    .hero-copy h2 { font-size: 20px; }
+    .hero-art { width: min(100%, 560px); margin: 0 auto; }
+    .hero-photo { aspect-ratio: 1.35 / 1; }
+    .hero-ribbon .container { justify-content: center; flex-wrap: wrap; gap: 8px 13px; padding-top: 12px; padding-bottom: 12px; font-size: 8px; }
+    .section-space { padding: 58px 0; }
+    .section-heading { align-items: start; flex-direction: column; gap: 15px; margin-bottom: 27px; }
+    .section-heading h2, .benefits-heading h2 { font-size: 32px; }
+    .section-heading > p { max-width: 560px; }
+    .section-heading-centered { align-items: center; }
+    .heading-action { align-items: start; }
+    .ai-copy h2 { font-size: 35px; }
+    .about-layout, .contact-layout { grid-template-columns: 1fr; }
+    .about-visual { max-width: 620px; }
+    .about-copy h2, .contact-copy h2 { font-size: 30px; }
+    .materials-intro { align-items: start; flex-direction: column; gap: 14px; }
+    .page-hero { padding: 52px 0 40px; }
+    .page-hero h1 { font-size: 40px; }
+    .principles-grid { grid-template-columns: 1fr; gap: 26px; }
+    .auth-layout { max-width: 560px; grid-template-columns: 1fr; }
+    .auth-aside { min-height: 0; padding: 30px; }
+    .auth-aside-mark { margin-bottom: 20px; }
+    .auth-aside h1 { font-size: 31px; }
+    .auth-panel { padding: 30px; }
+    .footer-main { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+    .footer-about { grid-column: 1 / -1; }
+    .footer-contact { grid-column: auto; }
+}
+
+@media (max-width: 575.98px) {
+    .hero-copy h1 { font-size: 39px; }
+    .hero-copy h2 { font-size: 18px; }
+    .hero-description { font-size: 13px; }
+    .hero-actions { align-items: stretch; flex-direction: column; }
+    .hero-actions .btn { width: 100%; }
+    .hero-art { padding: 16px 12px 20px 15px; }
+    .art-label { gap: 7px; padding: 7px 8px; font-size: 9px; }
+    .art-label small { font-size: 8px; }
+    .art-label-top { top: 7px; left: -2px; }
+    .art-label-bottom { right: -3px; bottom: 8px; }
+    .art-icon { width: 24px; height: 24px; font-size: 13px; }
+    .art-stamp { top: 4px; right: -2px; font-size: 16px; }
+    .art-stamp small { font-size: 6px; }
+    .feature-grid, .steps-grid, .course-grid, .course-grid-page, .ai-feature-grid { grid-template-columns: 1fr; }
+    .feature-card { min-height: 0; }
+    .step-item { min-height: 185px; }
+    .course-art { min-height: 120px; }
+    .ai-feature-grid article { min-height: 0; }
+    .ai-tool-grid article { min-height: 135px; padding: 16px; }
+    .closing-cta-inner { align-items: start; flex-direction: column; }
+    .closing-cta h2 { font-size: 21px; }
+    .page-hero h1 { font-size: 34px; }
+    .about-values { justify-content: space-between; gap: 10px; }
+    .catalog-toolbar { align-items: start; flex-direction: column; }
+    .material-types article { grid-template-columns: 40px 1fr auto; gap: 10px; }
+    .resource-status { font-size: 8px; }
+    .contact-form { padding: 19px; }
+    .form-row { grid-template-columns: 1fr; gap: 0; }
+    .auth-panel { padding: 23px; }
+    .auth-aside { padding: 25px 23px; }
+    .footer-main { grid-template-columns: 1fr 1fr; }
+    .footer-contact { grid-column: 1 / -1; }
+    .footer-bottom-inner { align-items: start; flex-direction: column; justify-content: center; padding-top: 12px; padding-bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Readable type scale */
+body { font-size: 16px; line-height: 1.6; }
+.brand-lockup { font-size: 16px; }
+.nav-links .nav-link, .nav-register { font-size: 15px; }
+.btn-primary-action, .btn-outline-action, .btn-light-action { font-size: 15px; }
+.eyebrow, .section-kicker { font-size: 12px; }
+.hero-copy h1 { font-size: 58px; }
+.hero-copy h2 { font-size: 24px; }
+.hero-description { font-size: 16px; }
+.phase-note { font-size: 14px; }
+.art-label { font-size: 14px; }
+.art-label small { font-size: 12px; }
+.hero-ribbon .container { font-size: 11px; }
+.section-heading h2, .benefits-heading h2, .materials-intro h2 { font-size: 42px; }
+.section-heading > p { font-size: 16px; }
+.feature-card h3, .step-item h3 { font-size: 18px; }
+.feature-card p, .step-item p { font-size: 15px; }
+.step-number { font-size: 13px; }
+.heading-action > span, .catalog-label { font-size: 13px; }
+.text-link { font-size: 15px; }
+.course-category { font-size: 12px; }
+.course-body h3 { min-height: 52px; font-size: 19px; }
+.course-meta { font-size: 13px; }
+.course-link { font-size: 13px; }
+.demo-tag { font-size: 11px; }
+.ai-copy h2 { font-size: 46px; }
+.ai-copy > p:not(.section-kicker) { font-size: 16px; }
+.ai-tool-grid h3 { font-size: 16px; }
+.ai-tool-grid p { font-size: 14px; }
+.benefits-heading > p:not(.section-kicker) { font-size: 15px; }
+.benefit-grid h3 { font-size: 15px; }
+.closing-cta h2 { font-size: 29px; }
+.page-hero h1 { font-size: 54px; }
+.page-hero-inner > p:not(.section-kicker) { font-size: 16px; }
+.breadcrumb-line { font-size: 13px; }
+.about-copy h2, .contact-copy h2 { font-size: 38px; }
+.about-copy > p:not(.section-kicker), .contact-copy > p:not(.section-kicker) { font-size: 15px; }
+.about-values strong { font-size: 15px; }
+.about-values span { font-size: 13px; }
+.principles-grid h3 { font-size: 17px; }
+.principles-grid p { font-size: 14px; }
+.catalog-toolbar h2 { font-size: 27px; }
+.materials-intro > p { font-size: 15px; }
+.material-types h3 { font-size: 16px; }
+.material-types p { font-size: 14px; }
+.resource-status, .feature-coming { font-size: 11px; }
+.empty-resource { font-size: 14px; }
+.ai-feature-grid h2 { font-size: 22px; }
+.ai-feature-grid article > p:not(.section-kicker) { font-size: 15px; }
+.ai-note p { font-size: 14px; }
+.contact-detail strong { font-size: 14px; }
+.contact-detail p { font-size: 13px; }
+.form-field label { font-size: 14px; }
+.form-field input, .form-field textarea { font-size: 15px; }
+.form-note { font-size: 12px; }
+.auth-aside h1 { font-size: 40px; }
+.auth-aside > p:not(.section-kicker), .auth-intro { font-size: 15px; }
+.auth-panel h2 { font-size: 29px; }
+.auth-switch { font-size: 13px; }
+.not-found-code { font-size: 88px; }
+.not-found-content h1 { font-size: 48px; }
+.not-found-content > p:not(.section-kicker) { font-size: 15px; }
+.footer-about > p, .footer-column > a, .footer-column > p, .footer-column > span { font-size: 13px; }
+.footer-column h2 { font-size: 15px; }
+.footer-bottom-inner { font-size: 12px; }
+
+@media (max-width: 991.98px) {
+    .hero-copy h1 { font-size: 51px; }
+    .page-hero h1 { font-size: 49px; }
+}
+
+@media (max-width: 767.98px) {
+    .hero-copy h1 { font-size: 47px; }
+    .hero-copy h2 { font-size: 22px; }
+    .section-heading h2, .benefits-heading h2 { font-size: 36px; }
+    .page-hero h1 { font-size: 44px; }
+    .about-copy h2, .contact-copy h2 { font-size: 34px; }
+    .ai-copy h2 { font-size: 40px; }
+    .auth-aside h1 { font-size: 36px; }
+}
+
+@media (max-width: 575.98px) {
+    .brand-lockup { font-size: 15px; }
+    .hero-copy h1 { font-size: 42px; }
+    .hero-copy h2 { font-size: 20px; }
+    .hero-description { font-size: 15px; }
+    .phase-note { font-size: 13px; }
+    .hero-ribbon .container { font-size: 10px; }
+    .section-heading h2, .benefits-heading h2, .materials-intro h2 { font-size: 33px; }
+    .feature-card p, .step-item p { font-size: 15px; }
+    .page-hero h1 { font-size: 39px; }
+    .page-hero-inner > p:not(.section-kicker) { font-size: 15px; }
+    .about-copy h2, .contact-copy h2 { font-size: 30px; }
+    .closing-cta h2 { font-size: 24px; }
+    .art-label { font-size: 11px; }
+    .art-label small { font-size: 10px; }
+    .auth-panel h2 { font-size: 26px; }
+}
+
+@media (max-width: 767.98px) {
+    .profile-layout { grid-template-columns: 1fr; }
+    .profile-summary, .profile-form-panel { padding: 20px; }
+    .dashboard-page h1 { font-size: 32px; }
+    .dashboard-placeholder { padding: 22px; }
+}
+
+@media (max-width: 575.98px) {
+    .auth-layout-single .auth-panel { padding: 25px 20px; }
+    .profile-summary dl { grid-template-columns: 76px 1fr; }
+    .dashboard-intro { font-size: 15px; }
+}

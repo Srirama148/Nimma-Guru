@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Nimma Guru{% endblock %}
+{% block content %}
+<main class="profile-page section-space"><div class="container profile-layout"><section class="profile-summary"><p class="section-kicker">Your account</p><h1>My profile</h1>{% if request.user.profile_picture %}<img class="profile-picture" src="{{ request.user.profile_picture.url }}" alt="Profile picture">{% else %}<span class="profile-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>{% endif %}<h2>{{ request.user.get_full_name|default:request.user.username }}</h2><p>@{{ request.user.username }}</p><dl><dt>Email</dt><dd>{{ request.user.email }}</dd><dt>Role</dt><dd>{{ request.user.get_role_display }}</dd>{% if request.user.department %}<dt>Department</dt><dd>{{ request.user.department }}</dd>{% endif %}{% if request.user.semester %}<dt>Semester</dt><dd>{{ request.user.semester }}</dd>{% endif %}</dl></section><section class="profile-form-panel"><p class="section-kicker">Keep your details current</p><h2>Edit profile</h2><p class="auth-intro">Role and account permissions can only be changed by an administrator.</p><form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary-action" type="submit">Save changes <i class="bi bi-check2"></i></button>
+</form></section></div></main>
+{% endblock %}

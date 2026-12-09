@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Watch {{ material.title }} | Nimma Guru{% endblock %}
+{% block extra_head %}<link href="{% static 'css/materials.css' %}" rel="stylesheet">{% endblock %}
+{% block content %}<main class="materials-page"><section class="container viewer-page"><header class="viewer-heading"><div><p class="materials-kicker">Video lecture · {{ material.subject.name }}</p><h1>{{ material.title }}</h1><p>{{ material.description }}</p></div></header>{% if material.video_url %}<div class="video-frame-wrap"><iframe src="{{ material.video_embed_url }}" title="{{ material.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>{% else %}<video class="local-video-player" controls preload="metadata" src="{% url 'materials:stream' material.pk %}">Your browser does not support HTML5 video.</video>{% endif %}</section></main>{% endblock %}
